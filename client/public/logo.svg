@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-1 -1 26 26" fill="none" stroke="url(#pencil-color)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil-sparkles preview-icon">
+  <defs>
+    <linearGradient id="pencil-color" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E3A8A"/>
+      <stop offset=".5" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#FFFFFF" stroke-width="4.8">
+    <path d="M10 3H8"/>
+    <path d="m15.007 5.008 3.987 3.986"/>
+    <path d="M20 15v4"/>
+    <path d="M21.174 6.813a2.82 2.82 0 0 0-3.986-3.987L3.842 16.175a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+    <path d="M22 17h-4"/>
+    <path d="M4 5v4"/>
+    <path d="M6 7H2"/>
+    <path d="M9 2v2"/>
+  </g>
+  <path d="M10 3H8" stroke="#D97706"/>
+  <path d="m15.007 5.008 3.987 3.986"/>
+  <path d="M20 15v4" stroke="#D97706"/>
+  <path d="M21.174 6.813a2.82 2.82 0 0 0-3.986-3.987L3.842 16.175a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+  <path d="M22 17h-4" stroke="#D97706"/>
+  <path d="M4 5v4" stroke="#D97706"/>
+  <path d="M6 7H2" stroke="#D97706"/>
+  <path d="M9 2v2" stroke="#D97706"/>
+</svg>
