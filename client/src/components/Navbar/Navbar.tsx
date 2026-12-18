@@ -24,7 +24,7 @@ const Navbar = () => {
 
             <div className="flex flex-col gap-8 py-4 border-b-2 border-border">
                 <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2 p-2 rounded-xl font-casual text-sm border border-border">
+                    <div className="flex items-center gap-2 p-2 rounded-xl font-casual text-sm border border-border bg-white">
                         <div className="bg-highlight p-2 rounded-lg">
                             <Icons.Layers size={16} />
                         </div>
