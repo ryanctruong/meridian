@@ -1,8 +1,11 @@
+import Navbar from './components/Navbar/Navbar';
+
 const App = () => {
     return (
-        <>
-            <h1 className="text-success">Hello, World!</h1>
-        </>
+        <main className="flex">
+            <Navbar />
+            <h1 className="text-success font-casual">Hello, World!</h1>
+        </main>
     )
 }
 
