@@ -8,6 +8,7 @@ export {
     LayoutGrid,
     MessageCircle,
     PencilSparkles,
+    PersonEllipse,
     Plus,
     SlidersHorizontal,
 } from 'lucide-react';
