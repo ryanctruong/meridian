@@ -1,18 +1,16 @@
-import { useState } from 'react';
+import { NavLink } from 'react-router';
 import * as Icons from '../../util/icons';
 
 const workspaces = [
-    { "name": "Overview", "lucideIcon": Icons.LayoutGrid },
-    { "name": "Chat", "lucideIcon": Icons.MessageCircle },
-    { "name": "Documents", "lucideIcon": Icons.FileText },
-    { "name": "Workspaces", "lucideIcon": Icons.Folder },
-    { "name": "Research", "lucideIcon": Icons.Compass },
-    { "name": "Playground", "lucideIcon": Icons.SlidersHorizontal }
+    { "name": "Overview", "lucideIcon": Icons.LayoutGrid, "path": "/" },
+    { "name": "Chat", "lucideIcon": Icons.MessageCircle, "path": "/chat" },
+    { "name": "Documents", "lucideIcon": Icons.FileText, "path": "/documents" },
+    { "name": "Workspaces", "lucideIcon": Icons.Folder, "path": "/workspaces" },
+    { "name": "Research", "lucideIcon": Icons.Compass, "path": "/research" },
+    { "name": "Playground", "lucideIcon": Icons.SlidersHorizontal, "path": "/playground" }
 ]
 
 const Navbar = () => {
-    const [selectedWorkspace, setSelectedWorkspace] = useState('Overview');
-
     return (
         <nav className="min-h-screen w-64 bg-background p-4 flex flex-col justify-between">
             <div className="flex flex-col">
@@ -49,19 +47,18 @@ const Navbar = () => {
                         <p className="tracking-[0.14em] text-xs uppercase font-medium">Workspace</p>
                         <div>
                             {workspaces.map((workspace) => (
-                                <button
+                                <NavLink
                                     key={workspace.name}
-                                    type="button"
-                                    aria-pressed={selectedWorkspace === workspace.name}
-                                    onClick={() => setSelectedWorkspace(workspace.name)}
-                                    className={`flex w-full min-w-0 items-center gap-2 rounded-lg border-l-2 px-2 py-3 text-left cursor-pointer text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent-hover ${selectedWorkspace === workspace.name
+                                    to={workspace.path}
+                                    end={workspace.path === '/'}
+                                    className={({ isActive }) => `flex w-full min-w-0 items-center gap-2 rounded-lg border-l-2 px-2 py-3 text-left cursor-pointer text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent-hover ${isActive
                                         ? 'border-accent-hover bg-accent/10 text-accent-hover'
                                         : 'border-transparent text-muted hover:bg-border'
                                         }`}
                                 >
                                     <workspace.lucideIcon size={16} className="shrink-0" aria-hidden="true" />
                                     <span className="min-w-0 truncate">{workspace.name}</span>
-                                </button>
+                                </NavLink>
                             ))}
                         </div>
                     </div>
