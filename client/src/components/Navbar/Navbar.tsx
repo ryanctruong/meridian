@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import * as Icons from '../../util/icons';
@@ -80,6 +80,15 @@ const NavigationContent = ({ onNavigate }: { onNavigate?: () => void }) => (
 const Navbar = () => {
     const drawer = useRef<HTMLDialogElement>(null);
     const closeDrawer = () => drawer.current?.close();
+
+    useEffect(() => {
+        const desktop = window.matchMedia('(min-width: 48rem)');
+        const closeOnDesktop = () => {
+            if (desktop.matches) drawer.current?.close();
+        };
+        desktop.addEventListener('change', closeOnDesktop);
+        return () => desktop.removeEventListener('change', closeOnDesktop);
+    }, []);
 
     return (
         <aside className="w-16 shrink-0 bg-background md:w-64">
