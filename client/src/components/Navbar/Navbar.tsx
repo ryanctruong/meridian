@@ -22,20 +22,20 @@ const Navbar = () => {
                     </div>
                     <p className="text-2xl leading-none font-medium font-professional">Meridian</p>
                 </div>
-
                 <div className="flex flex-col gap-8 py-4 border-b-2 border-border">
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2 p-2 rounded-xl font-casual text-sm border border-border bg-white">
-                            <div className="bg-highlight p-2 rounded-lg">
-                                <Icons.Layers size={16} />
-                            </div>
-                            <div className="min-w-0 text-sm">
-                                <p className="text-muted">Workspace</p>
-                                <p className="truncate">Software Engineering</p>
+                        <div className="flex items-center justify-between gap-2 p-2 rounded-xl font-casual text-sm border border-border bg-white">
+                            <div className="flex gap-2 items-center">
+                                <div className="bg-highlight p-2 rounded-lg">
+                                    <Icons.Layers size={16} />
+                                </div>
+                                <div className="min-w-0 text-sm">
+                                    <p className="text-muted">Workspace</p>
+                                    <p className="truncate">Create Workspace</p>
+                                </div>
                             </div>
                             <Icons.ChevronsUpDown size={16} />
                         </div>
-
                         <button className="flex items-center gap-2 p-2 bg-primary text-background rounded-xl font-casual text-sm">
                             <Icons.Plus size={16} />
                             New Conversations
@@ -45,7 +45,6 @@ const Navbar = () => {
                             </div>
                         </button>
                     </div>
-
                     <div className="flex flex-col gap-2 text-muted font-casual">
                         <p className="tracking-[0.14em] text-xs uppercase font-medium">Workspace</p>
                         <div>
@@ -65,11 +64,9 @@ const Navbar = () => {
                                 </button>
                             ))}
                         </div>
-
                     </div>
                 </div>
             </div>
-
             <div className="flex items-center justify-between border-t border-border pt-4">
                 <div className="flex flex-col font-professional">
                     <p className="text-muted font-semibold">Ryan Truong</p>
