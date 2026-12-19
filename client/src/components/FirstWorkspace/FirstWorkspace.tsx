@@ -19,6 +19,29 @@ const FirstWorkspace = () => {
                     <Icons.Plus size={16} />
                     Create Workspace
                 </button>
+                <div className="flex items-center justify-betwee gap-4 n py-4 border-t border-border font-casual">
+                    <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-2">
+                            <Icons.FileText size={16} />
+                            <p>Documents</p>
+                        </div>
+                        <p className="text-sm text-muted">Keep papers and notes together.</p>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-2">
+                            <Icons.MessageCircle size={16} />
+                            <p>Conversations</p>
+                        </div>
+                        <p className="text-sm text-muted">Ask questions about your sources.</p>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-2">
+                            <Icons.Compass size={16} />
+                            <p>Research</p>
+                        </div>
+                        <p className="text-sm text-muted">Build reports with citations.</p>
+                    </div>
+                </div>
             </div>
 
         </div>
