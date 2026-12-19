@@ -3,7 +3,7 @@ import * as Icons from '../../util/icons';
 const FirstWorkspace = () => {
     return (
         <div className="flex justify-center items-center min-h-screen w-full">
-            <div className="flex flex-col gap-8 max-w-2xl">
+            <div className="flex flex-col gap-8 max-w-3xl">
                 <div className="w-fit bg-highlight border-border border p-4 rounded-lg text-accent-hover">
                     <Icons.Layers size={32} />
                 </div>
@@ -19,7 +19,7 @@ const FirstWorkspace = () => {
                     <Icons.Plus size={16} />
                     Create Workspace
                 </button>
-                <div className="flex items-center justify-betwee gap-4 n py-4 border-t border-border font-casual">
+                <div className="flex items-center justify-between gap-4 py-4 border-t border-border font-casual">
                     <div className="flex flex-col gap-2">
                         <div className="flex items-center gap-2">
                             <Icons.FileText size={16} />
