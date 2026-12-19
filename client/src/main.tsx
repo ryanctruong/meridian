@@ -3,10 +3,13 @@ import { createRoot } from 'react-dom/client'
 import "@fontsource-variable/work-sans";
 import "@fontsource-variable/lora";
 import './index.css'
+import { BrowserRouter } from 'react-router';
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 )
