@@ -1,32 +1,46 @@
+import { useRef, useState } from 'react';
 import * as Icons from '../../util/icons';
-import BlueButton from '../../components/BlueButton/BlueButton';
-import { useNavigate } from 'react-router';
+import type { Workspace } from '../../hooks/useWorkspaces';
+import type { WorkspaceDocument } from '../../hooks/useDocuments';
+import DocumentUpload from './components/DocumentUpload';
+import DocumentLibrary from './components/DocumentLibrary';
+import DeleteDocumentDialog from './components/DeleteDocumentDialog';
 
-const Documents = ({ workspace }: { workspace: { name: string } }) => {
-    const navigate = useNavigate();
+type DocumentsProps = {
+    workspace: Workspace;
+    documents: WorkspaceDocument[];
+    onAddDocuments: (files: File[]) => void;
+    onDeleteDocument: (id: string) => void;
+};
+
+const Documents = ({ workspace, documents, onAddDocuments, onDeleteDocument }: DocumentsProps) => {
+    const deleteDialog = useRef<HTMLDialogElement>(null);
+    const [pendingDelete, setPendingDelete] = useState<WorkspaceDocument | null>(null);
 
     return (
-        <div className="flex min-h-[calc(100dvh-2rem)] w-full items-center justify-center py-4">
-            <div className="flex w-full min-w-0 max-w-5xl flex-col gap-4">
-                <header className="flex flex-col gap-3 border-b border-border pb-4">
-                    <div className="flex items-center gap-2 font-casual text-sm text-muted">
-                        <Icons.Layers size={16} className="text-accent-hover" aria-hidden="true" />
-                        {workspace.name}
+        <div className="flex h-[calc(100dvh-2rem)] min-h-0 w-full justify-center overflow-hidden">
+            <div className="flex h-full min-h-0 w-full min-w-0 max-w-5xl flex-col gap-3 font-casual">
+                <header className="flex shrink-0 flex-col gap-2 border-b border-border pb-3">
+                    <div className="flex min-w-0 items-center gap-2 text-sm text-muted">
+                        <Icons.Layers size={16} className="shrink-0 text-accent-hover" aria-hidden="true" />
+                        <span className="truncate">{workspace.name}</span>
                     </div>
-                    <h1 className="wrap-break-word font-professional text-3xl leading-tight font-medium text-foreground md:text-4xl">
-                        Documents
-                    </h1>
-                    <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                        <p className="max-w-lg font-casual text-sm leading-relaxed text-muted">
-                            Search and manage the sources in this workspace.
-                        </p>
-                        <BlueButton onClick={() => navigate('/documents')} className="w-full shrink-0 justify-center sm:w-auto">
-                            <Icons.Upload size={16} className="shrink-0" aria-hidden="true" />
-                            Upload Documents
-                        </BlueButton>
-                    </div>
+                    <h1 className="font-professional text-3xl leading-tight font-medium text-foreground md:text-4xl">Documents</h1>
+                    <p className="hidden max-w-lg text-sm leading-relaxed text-muted sm:block">Keep your papers, notes, and reference material together.</p>
                 </header>
+
+                <DocumentUpload documents={documents} onAddDocuments={onAddDocuments} />
+                <DocumentLibrary documents={documents} onRequestDelete={document => {
+                    setPendingDelete(document);
+                    deleteDialog.current?.showModal();
+                }} />
             </div>
+            <DeleteDocumentDialog
+                dialogRef={deleteDialog}
+                document={pendingDelete}
+                onClose={() => setPendingDelete(null)}
+                onDeleteDocument={onDeleteDocument}
+            />
         </div>
     );
 };

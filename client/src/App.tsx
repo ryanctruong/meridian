@@ -7,9 +7,11 @@ import Documents from './pages/Documents/Documents';
 import FirstWorkspace from './components/FirstWorkspace/FirstWorkspace';
 import CreateWorkspaceDialog from './components/FirstWorkspace/CreateWorkspaceDialog';
 import { useWorkspaces } from './hooks/useWorkspaces';
+import { useDocuments } from './hooks/useDocuments';
 
 const App = () => {
     const { workspaces, activeId, createWorkspace, selectWorkspace } = useWorkspaces();
+    const { documents, addDocuments, deleteDocument } = useDocuments();
     const createWorkspaceDialog = useRef<HTMLDialogElement>(null);
     const openCreateWorkspace = () => createWorkspaceDialog.current?.showModal();
     const activeWorkspace = workspaces.find(workspace => workspace.id === activeId);
@@ -24,7 +26,15 @@ const App = () => {
                             path="/"
                             element={<Overview workspace={activeWorkspace} workspaces={workspaces} onSelectWorkspace={selectWorkspace} />}
                         />
-                        <Route path="/documents" element={<Documents workspace={activeWorkspace} />} />
+                        <Route path="/documents" element={
+                            <Documents
+                                key={activeWorkspace.id}
+                                workspace={activeWorkspace}
+                                documents={documents.filter(document => document.workspaceId === activeWorkspace.id)}
+                                onAddDocuments={files => addDocuments(activeWorkspace.id, files)}
+                                onDeleteDocument={deleteDocument}
+                            />
+                        } />
                     </Routes>
                 ) : (
                     <FirstWorkspace onCreateWorkspace={openCreateWorkspace} />

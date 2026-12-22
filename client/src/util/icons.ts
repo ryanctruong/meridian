@@ -16,5 +16,8 @@ export {
     Plus,
     SlidersHorizontal,
     Upload,
+    Search,
+    Trash2,
+    Download,
     X,
 } from 'lucide-react';

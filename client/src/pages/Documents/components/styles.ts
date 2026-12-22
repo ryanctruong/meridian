@@ -1,0 +1,2 @@
+export const controlClass = 'min-h-11 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover';
+export const iconButtonClass = 'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-background-secondary hover:text-primary focus-visible:outline-2 focus-visible:outline-accent-hover';
