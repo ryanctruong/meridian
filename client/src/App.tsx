@@ -5,6 +5,7 @@ import Navbar from './components/Navbar/Navbar';
 import Overview from './pages/Overview/Overview';
 import Documents from './pages/Documents/Documents';
 import Workspace from './pages/Workspaces/Workspace';
+import Research from './pages/Research/Research';
 import FirstWorkspace from './components/FirstWorkspace/FirstWorkspace';
 import CreateWorkspaceDialog from './components/FirstWorkspace/CreateWorkspaceDialog';
 import { useWorkspaces } from './hooks/useWorkspaces';
@@ -47,6 +48,7 @@ const App = () => {
                                 deleteWorkspace(id);
                             }}
                         />} />
+                        <Route path="/research" element={<Research workspace={activeWorkspace} />} />
                     </Routes>
                 ) : (
                     <FirstWorkspace onCreateWorkspace={openCreateWorkspace} />
