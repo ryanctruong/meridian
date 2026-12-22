@@ -26,7 +26,7 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
     }, [open]);
 
     const focusItem = (index: number) => {
-        const items = menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]');
+        const items = menu.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]');
         if (items?.length) items[(index + items.length) % items.length].focus();
     };
     const close = () => {
@@ -56,7 +56,7 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                     if (workspaces.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
                         event.preventDefault();
                         setOpen(true);
-                        requestAnimationFrame(() => focusItem(event.key === 'ArrowUp' ? workspaces.length - 1 : 0));
+                        requestAnimationFrame(() => focusItem(event.key === 'ArrowUp' ? -1 : 0));
                     }
                 }}
                 className={`flex min-h-16 w-full items-center gap-3 rounded-xl border bg-surface p-3 text-left text-foreground transition-colors hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover disabled:cursor-default disabled:hover:border-border ${open ? 'border-accent/40' : 'border-border'}`}
@@ -76,7 +76,7 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                     aria-label="Switch workspace"
                     className="absolute top-full z-20 mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-lg"
                     onKeyDown={(event) => {
-                        const items = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? []);
+                        const items = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]') ?? []);
                         const index = items.indexOf(document.activeElement as HTMLButtonElement);
                         if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
                             event.preventDefault();
@@ -85,18 +85,20 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                     }}
                 >
                     {workspaces.map(workspace => (
+                        <div key={workspace.id} role="none" className={`flex items-center gap-0.5 rounded-lg ${workspace.id === activeId ? 'bg-highlight/60 text-primary' : 'text-foreground hover:bg-background-secondary'}`}>
                         <button
-                            key={workspace.id}
                             type="button"
                             role="menuitemradio"
                             aria-checked={workspace.id === activeId}
                             onClick={() => { onSelectWorkspace(workspace.id); close(); }}
-                            className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-background-secondary focus-visible:bg-highlight focus-visible:outline-2 focus-visible:outline-accent-hover ${workspace.id === activeId ? 'bg-highlight/60 text-primary' : 'text-foreground'}`}
+                            className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-left focus-visible:outline-2 focus-visible:outline-accent-hover"
                         >
-                            <Layers size={16} className="shrink-0 text-muted" aria-hidden="true" />
+                            {workspace.id === activeId
+                                ? <Check size={16} className="shrink-0" aria-hidden="true" />
+                                : <Layers size={16} className="shrink-0 text-muted" aria-hidden="true" />}
                             <span className="min-w-0 flex-1 wrap-break-word">{workspace.name}</span>
-                            {workspace.id === activeId && <Check size={16} className="shrink-0" aria-hidden="true" />}
                         </button>
+                        </div>
                     ))}
                 </div>
             )}
