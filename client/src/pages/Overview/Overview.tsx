@@ -1,3 +1,4 @@
+import { Link, useNavigate } from 'react-router';
 import * as Icons from '../../util/icons';
 import BlueButton from '../../components/BlueButton/BlueButton';
 import WhiteBox from '../../components/WhiteBox/WhiteBox';
@@ -8,16 +9,19 @@ const features = [
         title: 'Start a conversation',
         description: 'Ask questions across your sources and explore the ideas that connect them.',
         Icon: Icons.MessageCircle,
+        to: '/chat',
     },
     {
         title: 'Add documents',
         description: 'Bring papers, notes, and reference material together in one place.',
         Icon: Icons.FileText,
+        to: '/documents',
     },
     {
         title: 'Run deep research',
         description: 'Follow a question through to a report grounded in your sources.',
         Icon: Icons.Compass,
+        to: '/research',
     },
 ];
 
@@ -27,7 +31,10 @@ type OverviewProps = {
     onSelectWorkspace: (id: string) => void;
 };
 
-const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) => (
+const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) => {
+    const navigate = useNavigate();
+
+    return (
     <div className="flex min-h-[calc(100dvh-2rem)] w-full items-center justify-center py-4">
         <div className="flex w-full min-w-0 max-w-5xl flex-col gap-4">
             <header className="flex flex-col gap-3 border-b border-border pb-4">
@@ -42,7 +49,7 @@ const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) =
                     <p className="max-w-lg font-casual text-sm leading-relaxed text-muted">
                         Your workspace is ready. Add a document to start asking questions about your sources.
                     </p>
-                    <BlueButton className="w-full shrink-0 justify-center sm:w-auto">
+                    <BlueButton onClick={() => navigate('/documents')} className="w-full shrink-0 justify-center sm:w-auto">
                         <Icons.Upload size={16} className="shrink-0" aria-hidden="true" />
                         Add Documents
                     </BlueButton>
@@ -51,16 +58,21 @@ const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) =
 
             <section aria-label="Workspace features" className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    {features.map(({ title, description, Icon }) => (
-                        <WhiteBox as="article" key={title} className="flex flex-col items-start gap-3">
+                    {features.map(({ title, description, Icon, to }) => (
+                        <Link key={title} to={to} className="group min-w-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
+                        <WhiteBox as="article" className="flex h-full flex-col items-start gap-3 transition-colors group-hover:border-accent-hover">
+                            <div className="flex w-full items-center justify-between gap-2">
                             <div className="rounded-lg bg-highlight p-2 text-accent-hover">
                                 <Icon size={18} aria-hidden="true" />
+                            </div>
+                            <Icons.MoveRight size={16} className="text-muted group-hover:text-primary" aria-hidden="true" />
                             </div>
                             <div className="flex flex-col gap-1.5">
                                 <h3 className="font-professional text-lg leading-snug font-medium text-foreground">{title}</h3>
                                 <p className="font-casual text-sm leading-relaxed text-muted">{description}</p>
                             </div>
                         </WhiteBox>
+                        </Link>
                     ))}
                 </div>
             </section>
@@ -98,6 +110,7 @@ const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) =
             </WhiteBox>
         </div>
     </div>
-);
+    );
+};
 
 export default Overview;
