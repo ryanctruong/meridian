@@ -24,7 +24,7 @@ const CreateWorkspaceDialog = ({ dialogRef, onCreateWorkspace }: CreateWorkspace
                     type="button"
                     onClick={() => dialogRef.current?.close()}
                     aria-label="Close create workspace"
-                    className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover"
+                    className="cursor-pointer flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover"
                 >
                     <X size={20} aria-hidden="true" />
                 </button>
@@ -52,7 +52,7 @@ const CreateWorkspaceDialog = ({ dialogRef, onCreateWorkspace }: CreateWorkspace
                         className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover"
                     />
                 </div>
-                <button type="submit" className="flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm text-background transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
+                <button type="submit" className="cursor-pointer flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm text-background transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
                     Create Workspace
                 </button>
             </form>

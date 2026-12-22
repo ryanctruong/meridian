@@ -22,7 +22,7 @@ const FirstWorkspace = ({ onCreateWorkspace }: { onCreateWorkspace: () => void }
                     <h1 className="text-3xl md:text-4xl lg:text-5xl font-professional font-medium">Create your first workspace</h1>
                     <p className="text-muted font-casual">A workspace keeps your documents, conversations, and research together. Give it a name to get started. You can add sources whenever you’re ready.</p>
                 </div>
-                <button type="button" aria-haspopup="dialog" aria-controls="create-workspace-dialog" onClick={onCreateWorkspace} className="flex min-h-11 w-full items-center justify-center gap-2 p-2 sm:w-fit lg:min-h-0 bg-primary text-background rounded-xl font-casual transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
+                <button type="button" aria-haspopup="dialog" aria-controls="create-workspace-dialog" onClick={onCreateWorkspace} className="cursor-pointer flex min-h-11 w-full items-center justify-center gap-2 p-2 sm:w-fit lg:min-h-0 bg-primary text-background rounded-xl font-casual transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
                     <Icons.Plus size={16} aria-hidden="true" />
                     Create Workspace
                 </button>

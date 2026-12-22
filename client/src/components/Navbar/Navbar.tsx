@@ -33,7 +33,7 @@ const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, 
                 <div className="flex flex-col gap-8 py-4 border-b-2 border-border">
                     <div className="flex flex-col gap-2">
                         <WorkspaceDropdown workspaces={savedWorkspaces} activeId={activeId} onSelectWorkspace={onSelectWorkspace} />
-                        <button type="button" onClick={onCreateWorkspace} aria-haspopup="dialog" aria-controls="create-workspace-dialog" className="flex min-h-11 items-center gap-2 p-2 bg-primary text-background rounded-xl font-casual text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
+                        <button type="button" onClick={onCreateWorkspace} aria-haspopup="dialog" aria-controls="create-workspace-dialog" className="cursor-pointer flex min-h-11 items-center gap-2 p-2 bg-primary text-background rounded-xl font-casual text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
                             <Icons.Plus size={16} className="shrink-0" aria-hidden="true" />
                             <span className="min-w-0 text-left">New Workspace</span>
                             <div className="ml-auto hidden shrink-0 items-center gap-1 rounded-lg border p-1 text-xs md:flex">
@@ -100,7 +100,7 @@ const Navbar = (props: NavbarProps) => {
                     aria-haspopup="dialog"
                     aria-controls="mobile-navigation"
                     onClick={() => drawer.current?.showModal()}
-                    className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-primary hover:bg-border focus-visible:outline-2 focus-visible:outline-accent-hover"
+                    className="cursor-pointer flex min-h-11 min-w-11 items-center justify-center rounded-xl text-primary hover:bg-border focus-visible:outline-2 focus-visible:outline-accent-hover"
                 >
                     <Menu size={24} aria-hidden="true" />
                 </button>
@@ -124,7 +124,7 @@ const Navbar = (props: NavbarProps) => {
                             autoFocus
                             onClick={closeDrawer}
                             aria-label="Close navigation"
-                            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-primary hover:bg-border focus-visible:outline-2 focus-visible:outline-accent-hover"
+                            className="cursor-pointer flex min-h-11 min-w-11 items-center justify-center rounded-xl text-primary hover:bg-border focus-visible:outline-2 focus-visible:outline-accent-hover"
                         >
                             <X size={24} aria-hidden="true" />
                         </button>

@@ -59,7 +59,7 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                         requestAnimationFrame(() => focusItem(event.key === 'ArrowUp' ? -1 : 0));
                     }
                 }}
-                className={`flex min-h-16 w-full items-center gap-3 rounded-xl border bg-surface p-3 text-left text-foreground transition-colors hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover disabled:cursor-default disabled:hover:border-border ${open ? 'border-accent/40' : 'border-border'}`}
+                className={`cursor-pointer flex min-h-16 w-full items-center gap-3 rounded-xl border bg-surface p-3 text-left text-foreground transition-colors hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover disabled:cursor-default disabled:hover:border-border ${open ? 'border-accent/40' : 'border-border'}`}
             >
                 <span className="shrink-0 rounded-lg bg-highlight p-2 text-primary"><Layers size={18} aria-hidden="true" /></span>
                 <span className="min-w-0 flex-1">
@@ -91,7 +91,7 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                             role="menuitemradio"
                             aria-checked={workspace.id === activeId}
                             onClick={() => { onSelectWorkspace(workspace.id); close(); }}
-                            className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-left focus-visible:outline-2 focus-visible:outline-accent-hover"
+                            className="cursor-pointer flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-left focus-visible:outline-2 focus-visible:outline-accent-hover"
                         >
                             {workspace.id === activeId
                                 ? <Check size={16} className="shrink-0" aria-hidden="true" />
