@@ -3,6 +3,7 @@ import { NavLink } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import * as Icons from '../../util/icons';
 import type { Workspace } from '../../hooks/useWorkspaces';
+import WorkspaceDropdown from './WorkspaceDropdown';
 
 const workspaces = [
     { "name": "Overview", "lucideIcon": Icons.LayoutGrid, "path": "/" },
@@ -31,26 +32,7 @@ const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, 
                 </div>
                 <div className="flex flex-col gap-8 py-4 border-b-2 border-border">
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2 p-2 rounded-xl font-casual text-sm border border-border bg-surface">
-                            <div className="flex w-full min-w-0 gap-2 items-center">
-                                <div className="bg-highlight p-2 rounded-lg">
-                                    <Icons.Layers size={16} />
-                                </div>
-                                <div className="min-w-0 flex-1 text-sm">
-                                    <label className="text-muted" htmlFor={onNavigate ? 'mobile-workspace' : 'desktop-workspace'}>Workspace</label>
-                                    <select
-                                        id={onNavigate ? 'mobile-workspace' : 'desktop-workspace'}
-                                        value={activeId}
-                                        disabled={!savedWorkspaces.length}
-                                        onChange={(event) => onSelectWorkspace(event.target.value)}
-                                        className="block min-h-8 w-full min-w-0 truncate rounded bg-surface text-foreground focus-visible:outline-2 focus-visible:outline-accent-hover"
-                                    >
-                                        {!savedWorkspaces.length && <option value="">Create Workspace</option>}
-                                        {savedWorkspaces.map(workspace => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
+                        <WorkspaceDropdown workspaces={savedWorkspaces} activeId={activeId} onSelectWorkspace={onSelectWorkspace} />
                         <button type="button" onClick={onCreateWorkspace} aria-haspopup="dialog" aria-controls="create-workspace-dialog" className="flex min-h-11 items-center gap-2 p-2 bg-primary text-background rounded-xl font-casual text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
                             <Icons.Plus size={16} className="shrink-0" aria-hidden="true" />
                             <span className="min-w-0 text-left">New Workspace</span>
