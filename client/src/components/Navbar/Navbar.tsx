@@ -34,11 +34,11 @@ const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, 
                 <div className="flex flex-col gap-8 py-4 border-b-2 border-border">
                     <div className="flex flex-col gap-2">
                         <WorkspaceDropdown workspaces={savedWorkspaces} activeId={activeId} onSelectWorkspace={onSelectWorkspace} />
-                        <BlueButton type="button" onClick={onCreateWorkspace} aria-haspopup="dialog" aria-controls="create-workspace-dialog">
+                        <BlueButton type="button" onClick={onCreateWorkspace} aria-haspopup="dialog" aria-controls="create-workspace-dialog" aria-keyshortcuts="Meta+j Control+j">
                             <Icons.Plus size={16} className="shrink-0" aria-hidden="true" />
                             <span className="min-w-0 text-left">New Workspace</span>
                             <div className="ml-auto hidden shrink-0 items-center gap-1 rounded-lg border p-1 text-xs md:flex">
-                                <Icons.Command size={12} />
+                                <Icons.Command size={12} aria-hidden="true" />
                                 J
                             </div>
                         </BlueButton>
@@ -79,6 +79,19 @@ const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, 
 const Navbar = (props: NavbarProps) => {
     const drawer = useRef<HTMLDialogElement>(null);
     const closeDrawer = () => drawer.current?.close();
+    const { onCreateWorkspace } = props;
+
+    useEffect(() => {
+        const handleShortcut = (event: KeyboardEvent) => {
+            if (event.key.toLowerCase() !== 'j' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.isComposing) return;
+            event.preventDefault();
+            if (event.repeat || document.getElementById('create-workspace-dialog')?.hasAttribute('open')) return;
+            drawer.current?.close();
+            onCreateWorkspace();
+        };
+        window.addEventListener('keydown', handleShortcut);
+        return () => window.removeEventListener('keydown', handleShortcut);
+    }, [onCreateWorkspace]);
 
     useEffect(() => {
         const desktop = window.matchMedia('(min-width: 48rem)');
