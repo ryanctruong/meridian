@@ -22,7 +22,7 @@ type NavbarProps = {
 };
 
 const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, onSelectWorkspace, onCreateWorkspace }: NavbarProps & { onNavigate?: () => void }) => (
-        <nav aria-label="Main navigation" className="flex min-h-full w-full min-w-0 flex-col justify-between gap-8 bg-background p-4">
+        <nav aria-label="Main navigation" className="flex min-h-full w-full min-w-0 flex-col justify-between gap-8 bg-background p-4 border-r border-border">
             <div className="flex flex-col">
                 <div className="flex items-center gap-2 border-b-2 border-border pb-4">
                     <div className="bg-primary p-2 rounded-xl">
