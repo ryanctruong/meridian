@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import CreateWorkspaceDialog from './CreateWorkspaceDialog';
 import * as Icons from '../../util/icons';
 
 const features = [
@@ -7,6 +9,8 @@ const features = [
 ];
 
 const FirstWorkspace = () => {
+    const createWorkspaceDialog = useRef<HTMLDialogElement>(null);
+
     return (
         <div className="flex justify-center items-center min-h-[calc(100dvh-2rem)] w-full py-8 lg:py-0">
             <div className="flex w-full min-w-0 max-w-3xl flex-col gap-6 lg:gap-8">
@@ -21,7 +25,7 @@ const FirstWorkspace = () => {
                     <h1 className="text-3xl md:text-4xl lg:text-5xl font-professional font-medium">Create your first workspace</h1>
                     <p className="text-muted font-casual">A workspace keeps your documents, conversations, and research together. Give it a name to get started. You can add sources whenever you’re ready.</p>
                 </div>
-                <button type="button" className="flex min-h-11 w-full items-center justify-center gap-2 p-2 sm:w-fit lg:min-h-0 bg-primary text-background rounded-xl font-casual transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
+                <button type="button" aria-haspopup="dialog" aria-controls="create-workspace-dialog" onClick={() => createWorkspaceDialog.current?.showModal()} className="flex min-h-11 w-full items-center justify-center gap-2 p-2 sm:w-fit lg:min-h-0 bg-primary text-background rounded-xl font-casual transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
                     <Icons.Plus size={16} aria-hidden="true" />
                     Create Workspace
                 </button>
@@ -37,6 +41,7 @@ const FirstWorkspace = () => {
                     ))}
                 </div>
             </div>
+            <CreateWorkspaceDialog dialogRef={createWorkspaceDialog} />
         </div>
     );
 };
