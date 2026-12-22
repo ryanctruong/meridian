@@ -10,6 +10,7 @@ export {
     LayoutGrid,
     Menu,
     MessageCircle,
+    MoveRight,
     PencilSparkles,
     PersonEllipse,
     Plus,
