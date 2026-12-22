@@ -43,7 +43,6 @@ const Overview = ({ workspace }: { workspace: Workspace }) => (
             </header>
 
             <section aria-labelledby="workspace-features" className="flex flex-col gap-4">
-                <h2 id="workspace-features" className="font-casual text-sm font-medium text-foreground">Make this workspace your own</h2>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     {features.map(({ title, description, Icon }) => (
                         <article key={title} className="flex min-w-0 flex-col items-start gap-5 rounded-xl border border-border bg-surface p-5 lg:p-6">
