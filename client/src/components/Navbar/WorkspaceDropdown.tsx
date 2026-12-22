@@ -94,7 +94,7 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                             className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-background-secondary focus-visible:bg-highlight focus-visible:outline-2 focus-visible:outline-accent-hover ${workspace.id === activeId ? 'bg-highlight/60 text-primary' : 'text-foreground'}`}
                         >
                             <Layers size={16} className="shrink-0 text-muted" aria-hidden="true" />
-                            <span className="min-w-0 flex-1 break-words">{workspace.name}</span>
+                            <span className="min-w-0 flex-1 wrap-break-word">{workspace.name}</span>
                             {workspace.id === activeId && <Check size={16} className="shrink-0" aria-hidden="true" />}
                         </button>
                     ))}
