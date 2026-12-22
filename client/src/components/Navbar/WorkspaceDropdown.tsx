@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import * as Icons from '../../util/icons';
 import type { Workspace } from '../../hooks/useWorkspaces';
+import WhiteBox from '../WhiteBox/WhiteBox';
 
 type WorkspaceDropdownProps = {
     workspaces: Workspace[];
@@ -44,7 +45,7 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                 close();
             }
         }}>
-            <button
+            <WhiteBox as="button" padding="snug"
                 ref={trigger}
                 type="button"
                 aria-haspopup="menu"
@@ -59,7 +60,7 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                         requestAnimationFrame(() => focusItem(event.key === 'ArrowUp' ? -1 : 0));
                     }
                 }}
-                className={`cursor-pointer flex min-h-16 w-full items-center gap-3 rounded-xl border bg-surface p-3 text-left text-foreground transition-colors hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover disabled:cursor-default disabled:hover:border-border ${open ? 'border-accent/40' : 'border-border'}`}
+                className={`cursor-pointer flex min-h-16 w-full items-center gap-3 text-left text-foreground transition-colors hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover disabled:cursor-default disabled:hover:border-border ${open ? 'border-accent/40' : ''}`}
             >
                 <span className="shrink-0 rounded-lg bg-highlight p-2 text-primary"><Icons.Layers size={18} aria-hidden="true" /></span>
                 <span className="min-w-0 flex-1">
@@ -67,14 +68,14 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                     <span className="block truncate font-medium" title={selected?.name}>{selected?.name ?? 'Create Workspace'}</span>
                 </span>
                 <Icons.ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-muted ${open ? 'rotate-180' : ''}`} />
-            </button>
+            </WhiteBox>
             {open && (
-                <div
+                <WhiteBox padding="compact"
                     ref={menu}
                     id={menuId}
                     role="menu"
                     aria-label="Switch workspace"
-                    className="absolute top-full z-20 mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-lg"
+                    className="absolute top-full z-20 mt-2 max-h-64 w-full overflow-y-auto shadow-lg"
                     onKeyDown={(event) => {
                         const items = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]') ?? []);
                         const index = items.indexOf(document.activeElement as HTMLButtonElement);
@@ -100,7 +101,7 @@ const WorkspaceDropdown = ({ workspaces, activeId, onSelectWorkspace }: Workspac
                         </button>
                         </div>
                     ))}
-                </div>
+                </WhiteBox>
             )}
         </div>
     );

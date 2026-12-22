@@ -1,14 +1,26 @@
-import type { HTMLAttributes } from 'react';
+import { createElement, type ComponentPropsWithRef } from 'react';
 
-type WhiteBoxProps = HTMLAttributes<HTMLElement> & {
-    as?: 'div' | 'section' | 'article';
+type WhiteBoxElement = 'div' | 'section' | 'article' | 'button' | 'dialog';
+type WhiteBoxProps<T extends WhiteBoxElement> = ComponentPropsWithRef<T> & {
+    as?: T;
+    padding?: 'none' | 'compact' | 'snug' | 'default';
 };
 
-const WhiteBox = ({ as: Component = 'div', className = '', ...props }: WhiteBoxProps) => (
-    <Component
-        className={`min-w-0 rounded-xl border border-border bg-surface p-4 ${className}`}
-        {...props}
-    />
-);
+const paddingClasses = {
+    none: 'p-0',
+    compact: 'p-1.5',
+    snug: 'p-3',
+    default: 'p-4',
+};
+
+const WhiteBox = <T extends WhiteBoxElement = 'div'>({
+    as,
+    padding = 'default',
+    className = '',
+    ...props
+}: WhiteBoxProps<T>) => createElement(as ?? 'div', {
+    ...props,
+    className: `min-w-0 rounded-xl border border-border bg-surface ${paddingClasses[padding]} ${className}`,
+});
 
 export default WhiteBox;

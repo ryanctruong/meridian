@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import * as Icons from '../../util/icons';
 import BlueButton from '../BlueButton/BlueButton';
+import WhiteBox from '../WhiteBox/WhiteBox';
 
 type CreateWorkspaceDialogProps = {
     dialogRef: RefObject<HTMLDialogElement | null>;
@@ -8,7 +9,7 @@ type CreateWorkspaceDialogProps = {
 };
 
 const CreateWorkspaceDialog = ({ dialogRef, onCreateWorkspace }: CreateWorkspaceDialogProps) => (
-    <dialog
+    <WhiteBox as="dialog" padding="none"
         ref={dialogRef}
         id="create-workspace-dialog"
         aria-labelledby="create-workspace-title"
@@ -16,7 +17,7 @@ const CreateWorkspaceDialog = ({ dialogRef, onCreateWorkspace }: CreateWorkspace
             if (event.target === event.currentTarget) dialogRef.current?.close();
         }}
         onClose={(event) => event.currentTarget.querySelector('form')?.reset()}
-        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-foreground/40"
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto text-foreground shadow-xl backdrop:bg-foreground/40"
     >
         <div className="p-6 sm:p-8">
             <div className="mb-6 flex items-center justify-between gap-4">
@@ -58,7 +59,7 @@ const CreateWorkspaceDialog = ({ dialogRef, onCreateWorkspace }: CreateWorkspace
                 </BlueButton>
             </form>
         </div>
-    </dialog>
+    </WhiteBox>
 );
 
 export default CreateWorkspaceDialog;
