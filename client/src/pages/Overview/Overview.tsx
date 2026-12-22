@@ -20,7 +20,13 @@ const features = [
     },
 ];
 
-const Overview = ({ workspace }: { workspace: Workspace }) => (
+type OverviewProps = {
+    workspace: Workspace;
+    workspaces: Workspace[];
+    onSelectWorkspace: (id: string) => void;
+};
+
+const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) => (
     <div className="flex min-h-[calc(100dvh-2rem)] w-full items-center justify-center py-4">
         <div className="flex w-full min-w-0 max-w-5xl flex-col gap-4">
             <header className="flex flex-col gap-3 border-b border-border pb-4">
@@ -70,6 +76,24 @@ const Overview = ({ workspace }: { workspace: Workspace }) => (
             </div>
             <section aria-labelledby="your-workspaces" className="min-w-0 rounded-xl border border-border bg-surface p-4">
                 <h2 id="your-workspaces" className="font-professional text-lg font-medium text-foreground">Your workspaces</h2>
+                <ul className="mt-3 grid max-h-36 grid-cols-1 gap-2 overflow-y-auto p-1 sm:grid-cols-2 lg:grid-cols-3">
+                    {workspaces.map(item => (
+                        <li key={item.id} className="min-w-0">
+                            <button
+                                type="button"
+                                onClick={() => onSelectWorkspace(item.id)}
+                                aria-pressed={item.id === workspace.id}
+                                className={`flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-left font-casual text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover ${item.id === workspace.id
+                                    ? 'border-accent/30 bg-highlight/60 text-primary'
+                                    : 'border-border text-foreground hover:bg-background-secondary'}`}
+                            >
+                                <Icons.Layers size={16} className="shrink-0" aria-hidden="true" />
+                                <span className="min-w-0 flex-1 truncate" title={item.name}>{item.name}</span>
+                                {item.id === workspace.id && <Icons.Check size={16} className="shrink-0" aria-hidden="true" />}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
             </section>
         </div>
     </div>

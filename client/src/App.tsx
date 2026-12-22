@@ -19,7 +19,7 @@ const App = () => {
             <main className="min-w-0 flex-1 p-4">
                 <Routes>
                     <Route path="/" element={activeWorkspace ?
-                        <Overview workspace={activeWorkspace} />
+                        <Overview workspace={activeWorkspace} workspaces={workspaces} onSelectWorkspace={selectWorkspace} />
                         : <FirstWorkspace onCreateWorkspace={openCreateWorkspace} />} />
                 </Routes>
             </main>
