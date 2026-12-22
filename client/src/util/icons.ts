@@ -11,4 +11,5 @@ export {
     PersonEllipse,
     Plus,
     SlidersHorizontal,
+    Upload
 } from 'lucide-react';
