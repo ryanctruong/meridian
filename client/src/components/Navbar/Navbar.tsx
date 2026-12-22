@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router';
-import { Menu, X } from 'lucide-react';
 import * as Icons from '../../util/icons';
 import type { Workspace } from '../../hooks/useWorkspaces';
 import WorkspaceDropdown from './WorkspaceDropdown';
@@ -116,7 +115,7 @@ const Navbar = (props: NavbarProps) => {
                     onClick={() => drawer.current?.showModal()}
                     className="cursor-pointer flex min-h-11 min-w-11 items-center justify-center rounded-xl text-primary hover:bg-border focus-visible:outline-2 focus-visible:outline-accent-hover"
                 >
-                    <Menu size={24} aria-hidden="true" />
+                    <Icons.Menu size={24} aria-hidden="true" />
                 </button>
             </div>
             <div className="hidden min-h-dvh md:flex">
@@ -140,7 +139,7 @@ const Navbar = (props: NavbarProps) => {
                             aria-label="Close navigation"
                             className="cursor-pointer flex min-h-11 min-w-11 items-center justify-center rounded-xl text-primary hover:bg-border focus-visible:outline-2 focus-visible:outline-accent-hover"
                         >
-                            <X size={24} aria-hidden="true" />
+                            <Icons.X size={24} aria-hidden="true" />
                         </button>
                     </div>
                     <div className="flex flex-1">

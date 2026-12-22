@@ -1,4 +1,6 @@
 export {
+    Check,
+    ChevronDown,
     ChevronsUpDown,
     Command,
     Compass,
@@ -6,10 +8,12 @@ export {
     Folder,
     Layers,
     LayoutGrid,
+    Menu,
     MessageCircle,
     PencilSparkles,
     PersonEllipse,
     Plus,
     SlidersHorizontal,
-    Upload
+    Upload,
+    X,
 } from 'lucide-react';

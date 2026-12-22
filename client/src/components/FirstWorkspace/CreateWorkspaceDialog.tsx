@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { X } from 'lucide-react';
+import * as Icons from '../../util/icons';
 import BlueButton from '../BlueButton/BlueButton';
 
 type CreateWorkspaceDialogProps = {
@@ -27,7 +27,7 @@ const CreateWorkspaceDialog = ({ dialogRef, onCreateWorkspace }: CreateWorkspace
                     aria-label="Close create workspace"
                     className="cursor-pointer flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover"
                 >
-                    <X size={20} aria-hidden="true" />
+                    <Icons.X size={20} aria-hidden="true" />
                 </button>
             </div>
             <form method="dialog" className="flex flex-col gap-6 font-casual" onSubmit={(event) => {
