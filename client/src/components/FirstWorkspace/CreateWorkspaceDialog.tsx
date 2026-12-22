@@ -3,9 +3,10 @@ import { X } from 'lucide-react';
 
 type CreateWorkspaceDialogProps = {
     dialogRef: RefObject<HTMLDialogElement | null>;
+    onCreateWorkspace: (name: string) => void;
 };
 
-const CreateWorkspaceDialog = ({ dialogRef }: CreateWorkspaceDialogProps) => (
+const CreateWorkspaceDialog = ({ dialogRef, onCreateWorkspace }: CreateWorkspaceDialogProps) => (
     <dialog
         ref={dialogRef}
         id="create-workspace-dialog"
@@ -34,7 +35,9 @@ const CreateWorkspaceDialog = ({ dialogRef }: CreateWorkspaceDialogProps) => (
                     event.preventDefault();
                     input.setCustomValidity('Enter a workspace name.');
                     input.reportValidity();
+                    return;
                 }
+                onCreateWorkspace(input.value.trim());
             }}>
                 <div className="flex flex-col gap-2">
                     <label htmlFor="workspace-name" className="text-sm font-medium">Workspace name</label>

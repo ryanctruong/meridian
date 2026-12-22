@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import * as Icons from '../../util/icons';
+import type { Workspace } from '../../hooks/useWorkspaces';
 
 const workspaces = [
     { "name": "Overview", "lucideIcon": Icons.LayoutGrid, "path": "/" },
@@ -12,7 +13,14 @@ const workspaces = [
     { "name": "Playground", "lucideIcon": Icons.SlidersHorizontal, "path": "/playground" }
 ]
 
-const NavigationContent = ({ onNavigate }: { onNavigate?: () => void }) => (
+type NavbarProps = {
+    workspaces: Workspace[];
+    activeId: string;
+    onSelectWorkspace: (id: string) => void;
+    onCreateWorkspace: () => void;
+};
+
+const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, onSelectWorkspace, onCreateWorkspace }: NavbarProps & { onNavigate?: () => void }) => (
         <nav aria-label="Main navigation" className="flex min-h-full w-full min-w-0 flex-col justify-between gap-8 bg-background p-4">
             <div className="flex flex-col">
                 <div className="flex items-center gap-2 border-b-2 border-border pb-4">
@@ -24,20 +32,28 @@ const NavigationContent = ({ onNavigate }: { onNavigate?: () => void }) => (
                 <div className="flex flex-col gap-8 py-4 border-b-2 border-border">
                     <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between gap-2 p-2 rounded-xl font-casual text-sm border border-border bg-surface">
-                            <div className="flex min-w-0 gap-2 items-center">
+                            <div className="flex w-full min-w-0 gap-2 items-center">
                                 <div className="bg-highlight p-2 rounded-lg">
                                     <Icons.Layers size={16} />
                                 </div>
-                                <div className="min-w-0 text-sm">
-                                    <p className="text-muted">Workspace</p>
-                                    <p className="truncate">Create Workspace</p>
+                                <div className="min-w-0 flex-1 text-sm">
+                                    <label className="text-muted" htmlFor={onNavigate ? 'mobile-workspace' : 'desktop-workspace'}>Workspace</label>
+                                    <select
+                                        id={onNavigate ? 'mobile-workspace' : 'desktop-workspace'}
+                                        value={activeId}
+                                        disabled={!savedWorkspaces.length}
+                                        onChange={(event) => onSelectWorkspace(event.target.value)}
+                                        className="block min-h-8 w-full min-w-0 truncate rounded bg-surface text-foreground focus-visible:outline-2 focus-visible:outline-accent-hover"
+                                    >
+                                        {!savedWorkspaces.length && <option value="">Create Workspace</option>}
+                                        {savedWorkspaces.map(workspace => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}
+                                    </select>
                                 </div>
                             </div>
-                            <Icons.ChevronsUpDown size={16} className="shrink-0" aria-hidden="true" />
                         </div>
-                        <button type="button" className="flex min-h-11 items-center gap-2 p-2 bg-primary text-background rounded-xl font-casual text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
+                        <button type="button" onClick={onCreateWorkspace} aria-haspopup="dialog" aria-controls="create-workspace-dialog" className="flex min-h-11 items-center gap-2 p-2 bg-primary text-background rounded-xl font-casual text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
                             <Icons.Plus size={16} className="shrink-0" aria-hidden="true" />
-                            <span className="min-w-0 text-left">New Conversations</span>
+                            <span className="min-w-0 text-left">New Workspace</span>
                             <div className="ml-auto hidden shrink-0 items-center gap-1 rounded-lg border p-1 text-xs md:flex">
                                 <Icons.Command size={12} />
                                 J
@@ -77,7 +93,7 @@ const NavigationContent = ({ onNavigate }: { onNavigate?: () => void }) => (
         </nav>
 );
 
-const Navbar = () => {
+const Navbar = (props: NavbarProps) => {
     const drawer = useRef<HTMLDialogElement>(null);
     const closeDrawer = () => drawer.current?.close();
 
@@ -108,7 +124,7 @@ const Navbar = () => {
                 </button>
             </div>
             <div className="hidden min-h-dvh md:flex">
-                <NavigationContent />
+                <NavigationContent {...props} />
             </div>
             <dialog
                 ref={drawer}
@@ -132,7 +148,7 @@ const Navbar = () => {
                         </button>
                     </div>
                     <div className="flex flex-1">
-                        <NavigationContent onNavigate={closeDrawer} />
+                        <NavigationContent {...props} onNavigate={closeDrawer} onCreateWorkspace={() => { closeDrawer(); props.onCreateWorkspace(); }} />
                     </div>
                 </div>
             </dialog>
