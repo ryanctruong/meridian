@@ -11,7 +11,7 @@ import { useWorkspaces } from './hooks/useWorkspaces';
 import { useDocuments } from './hooks/useDocuments';
 
 const App = () => {
-    const { workspaces, activeId, createWorkspace, selectWorkspace } = useWorkspaces();
+    const { workspaces, activeId, createWorkspace, selectWorkspace, renameWorkspace, deleteWorkspace } = useWorkspaces();
     const { documents, addDocuments, deleteDocument } = useDocuments();
     const createWorkspaceDialog = useRef<HTMLDialogElement>(null);
     const openCreateWorkspace = () => createWorkspaceDialog.current?.showModal();
@@ -36,7 +36,17 @@ const App = () => {
                                 onDeleteDocument={deleteDocument}
                             />
                         } />
-                        <Route path="/workspaces" element={<Workspace />} />
+                        <Route path="/workspaces" element={<Workspace
+                            workspaces={workspaces}
+                            documents={documents}
+                            onCreateWorkspace={openCreateWorkspace}
+                            onSelectWorkspace={selectWorkspace}
+                            onRenameWorkspace={renameWorkspace}
+                            onDeleteWorkspace={id => {
+                                documents.filter(document => document.workspaceId === id).forEach(document => deleteDocument(document.id));
+                                deleteWorkspace(id);
+                            }}
+                        />} />
                     </Routes>
                 ) : (
                     <FirstWorkspace onCreateWorkspace={openCreateWorkspace} />

@@ -18,5 +18,18 @@ export function useWorkspaces() {
             : current);
     };
 
-    return { ...state, createWorkspace, selectWorkspace };
+    const renameWorkspace = (id: string, name: string) => {
+        if (!name.trim()) return;
+        setState(current => ({ ...current, workspaces: current.workspaces.map(workspace =>
+            workspace.id === id ? { ...workspace, name: name.trim() } : workspace) }));
+    };
+
+    const deleteWorkspace = (id: string) => {
+        setState(current => {
+            const workspaces = current.workspaces.filter(workspace => workspace.id !== id);
+            return { workspaces, activeId: current.activeId === id ? workspaces[0]?.id ?? '' : current.activeId };
+        });
+    };
+
+    return { ...state, createWorkspace, selectWorkspace, renameWorkspace, deleteWorkspace };
 }
