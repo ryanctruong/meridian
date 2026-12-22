@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 import * as Icons from '../../util/icons';
 import type { Workspace } from '../../hooks/useWorkspaces';
 import WorkspaceDropdown from './WorkspaceDropdown';
+import BlueButton from '../BlueButton/BlueButton';
 
 const workspaces = [
     { "name": "Overview", "lucideIcon": Icons.LayoutGrid, "path": "/" },
@@ -33,14 +34,14 @@ const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, 
                 <div className="flex flex-col gap-8 py-4 border-b-2 border-border">
                     <div className="flex flex-col gap-2">
                         <WorkspaceDropdown workspaces={savedWorkspaces} activeId={activeId} onSelectWorkspace={onSelectWorkspace} />
-                        <button type="button" onClick={onCreateWorkspace} aria-haspopup="dialog" aria-controls="create-workspace-dialog" className="cursor-pointer flex min-h-11 items-center gap-2 p-2 bg-primary text-background rounded-xl font-casual text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
+                        <BlueButton type="button" onClick={onCreateWorkspace} aria-haspopup="dialog" aria-controls="create-workspace-dialog">
                             <Icons.Plus size={16} className="shrink-0" aria-hidden="true" />
                             <span className="min-w-0 text-left">New Workspace</span>
                             <div className="ml-auto hidden shrink-0 items-center gap-1 rounded-lg border p-1 text-xs md:flex">
                                 <Icons.Command size={12} />
                                 J
                             </div>
-                        </button>
+                        </BlueButton>
                     </div>
                     <div className="flex flex-col gap-2 text-muted font-casual">
                         <p className="tracking-[0.14em] text-xs uppercase font-medium">Workspace</p>

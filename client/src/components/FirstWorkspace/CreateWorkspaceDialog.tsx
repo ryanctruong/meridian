@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { X } from 'lucide-react';
+import BlueButton from '../BlueButton/BlueButton';
 
 type CreateWorkspaceDialogProps = {
     dialogRef: RefObject<HTMLDialogElement | null>;
@@ -52,9 +53,9 @@ const CreateWorkspaceDialog = ({ dialogRef, onCreateWorkspace }: CreateWorkspace
                         className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover"
                     />
                 </div>
-                <button type="submit" className="cursor-pointer flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm text-background transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover">
+                <BlueButton type="submit" className="justify-center">
                     Create Workspace
-                </button>
+                </BlueButton>
             </form>
         </div>
     </dialog>
