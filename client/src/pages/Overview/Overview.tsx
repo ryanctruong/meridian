@@ -1,5 +1,6 @@
 import * as Icons from '../../util/icons';
 import BlueButton from '../../components/BlueButton/BlueButton';
+import WhiteBox from '../../components/WhiteBox/WhiteBox';
 import type { Workspace } from '../../hooks/useWorkspaces';
 
 const features = [
@@ -51,7 +52,7 @@ const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) =
             <section aria-label="Workspace features" className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     {features.map(({ title, description, Icon }) => (
-                        <article key={title} className="flex min-w-0 flex-col items-start gap-3 rounded-xl border border-border bg-surface p-4">
+                        <WhiteBox as="article" key={title} className="flex flex-col items-start gap-3">
                             <div className="rounded-lg bg-highlight p-2 text-accent-hover">
                                 <Icon size={18} aria-hidden="true" />
                             </div>
@@ -59,22 +60,22 @@ const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) =
                                 <h3 className="font-professional text-lg leading-snug font-medium text-foreground">{title}</h3>
                                 <p className="font-casual text-sm leading-relaxed text-muted">{description}</p>
                             </div>
-                        </article>
+                        </WhiteBox>
                     ))}
                 </div>
             </section>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <section aria-labelledby="recent-conversations" className="min-w-0 rounded-xl border border-border bg-surface p-4">
+                <WhiteBox as="section" aria-labelledby="recent-conversations">
                     <h2 id="recent-conversations" className="font-professional text-lg font-medium text-foreground">Recent conversations</h2>
                     <p className="mt-2 font-casual text-sm leading-relaxed text-muted">No conversations in this workspace yet.</p>
-                </section>
-                <section aria-labelledby="recent-documents" className="min-w-0 rounded-xl border border-border bg-surface p-4">
+                </WhiteBox>
+                <WhiteBox as="section" aria-labelledby="recent-documents">
                     <h2 id="recent-documents" className="font-professional text-lg font-medium text-foreground">Recent documents</h2>
                     <p className="mt-2 font-casual text-sm leading-relaxed text-muted">No documents in this workspace yet.</p>
-                </section>
+                </WhiteBox>
             </div>
-            <section aria-labelledby="your-workspaces" className="min-w-0 rounded-xl border border-border bg-surface p-4">
+            <WhiteBox as="section" aria-labelledby="your-workspaces">
                 <h2 id="your-workspaces" className="font-professional text-lg font-medium text-foreground">Your workspaces</h2>
                 <ul className="mt-3 grid max-h-36 grid-cols-1 gap-2 overflow-y-auto p-1 sm:grid-cols-2 lg:grid-cols-3">
                     {workspaces.map(item => (
@@ -94,7 +95,7 @@ const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) =
                         </li>
                     ))}
                 </ul>
-            </section>
+            </WhiteBox>
         </div>
     </div>
 );
