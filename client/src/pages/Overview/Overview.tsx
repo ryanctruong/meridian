@@ -21,18 +21,18 @@ const features = [
 ];
 
 const Overview = ({ workspace }: { workspace: Workspace }) => (
-    <div className="flex min-h-[calc(100dvh-2rem)] w-full items-center justify-center py-8 lg:py-12">
-        <div className="flex w-full min-w-0 max-w-4xl flex-col gap-8 lg:gap-10">
-            <header className="flex flex-col gap-6 border-b border-border pb-8">
+    <div className="flex min-h-[calc(100dvh-2rem)] w-full items-center justify-center py-4">
+        <div className="flex w-full min-w-0 max-w-5xl flex-col gap-4">
+            <header className="flex flex-col gap-3 border-b border-border pb-4">
                 <div className="flex items-center gap-2 font-casual text-sm text-muted">
                     <Icons.Layers size={16} className="text-accent-hover" aria-hidden="true" />
                     <p>Your research hub</p>
                 </div>
-                <h1 className="wrap-break-word font-professional text-3xl leading-tight font-medium text-foreground md:text-4xl lg:text-5xl">
+                <h1 className="wrap-break-word font-professional text-3xl leading-tight font-medium text-foreground md:text-4xl">
                     {workspace.name}
                 </h1>
-                <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-                    <p className="max-w-lg font-casual text-base leading-relaxed text-muted">
+                <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                    <p className="max-w-lg font-casual text-sm leading-relaxed text-muted">
                         Your workspace is ready. Add a document to start asking questions about your sources.
                     </p>
                     <BlueButton className="w-full shrink-0 justify-center sm:w-auto">
@@ -42,20 +42,34 @@ const Overview = ({ workspace }: { workspace: Workspace }) => (
                 </div>
             </header>
 
-            <section aria-labelledby="workspace-features" className="flex flex-col gap-4">
+            <section aria-label="Workspace features" className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     {features.map(({ title, description, Icon }) => (
-                        <article key={title} className="flex min-w-0 flex-col items-start gap-5 rounded-xl border border-border bg-surface p-5 lg:p-6">
-                            <div className="rounded-lg bg-highlight p-2.5 text-accent-hover">
-                                <Icon size={20} aria-hidden="true" />
+                        <article key={title} className="flex min-w-0 flex-col items-start gap-3 rounded-xl border border-border bg-surface p-4">
+                            <div className="rounded-lg bg-highlight p-2 text-accent-hover">
+                                <Icon size={18} aria-hidden="true" />
                             </div>
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-1.5">
                                 <h3 className="font-professional text-lg leading-snug font-medium text-foreground">{title}</h3>
                                 <p className="font-casual text-sm leading-relaxed text-muted">{description}</p>
                             </div>
                         </article>
                     ))}
                 </div>
+            </section>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <section aria-labelledby="recent-conversations" className="min-w-0 rounded-xl border border-border bg-surface p-4">
+                    <h2 id="recent-conversations" className="font-professional text-lg font-medium text-foreground">Recent conversations</h2>
+                    <p className="mt-2 font-casual text-sm leading-relaxed text-muted">No conversations in this workspace yet.</p>
+                </section>
+                <section aria-labelledby="recent-documents" className="min-w-0 rounded-xl border border-border bg-surface p-4">
+                    <h2 id="recent-documents" className="font-professional text-lg font-medium text-foreground">Recent documents</h2>
+                    <p className="mt-2 font-casual text-sm leading-relaxed text-muted">No documents in this workspace yet.</p>
+                </section>
+            </div>
+            <section aria-labelledby="your-workspaces" className="min-w-0 rounded-xl border border-border bg-surface p-4">
+                <h2 id="your-workspaces" className="font-professional text-lg font-medium text-foreground">Your workspaces</h2>
             </section>
         </div>
     </div>
