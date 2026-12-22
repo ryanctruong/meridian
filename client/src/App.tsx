@@ -4,6 +4,7 @@ import { Routes, Route } from 'react-router';
 import Navbar from './components/Navbar/Navbar';
 import Overview from './pages/Overview/Overview';
 import Documents from './pages/Documents/Documents';
+import Workspace from './pages/Workspaces/Workspace';
 import FirstWorkspace from './components/FirstWorkspace/FirstWorkspace';
 import CreateWorkspaceDialog from './components/FirstWorkspace/CreateWorkspaceDialog';
 import { useWorkspaces } from './hooks/useWorkspaces';
@@ -35,6 +36,7 @@ const App = () => {
                                 onDeleteDocument={deleteDocument}
                             />
                         } />
+                        <Route path="/workspaces" element={<Workspace />} />
                     </Routes>
                 ) : (
                     <FirstWorkspace onCreateWorkspace={openCreateWorkspace} />
