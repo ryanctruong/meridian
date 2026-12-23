@@ -1,5 +1,7 @@
 export {
     Check,
+    ArrowUp,
+    Paperclip,
     ChevronDown,
     ChevronsUpDown,
     Command,

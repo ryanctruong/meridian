@@ -6,6 +6,7 @@ import Overview from './pages/Overview/Overview';
 import Documents from './pages/Documents/Documents';
 import Workspace from './pages/Workspaces/Workspace';
 import Research from './pages/Research/Research';
+import Chat from './pages/Chat/Chat';
 import FirstWorkspace from './components/FirstWorkspace/FirstWorkspace';
 import CreateWorkspaceDialog from './components/FirstWorkspace/CreateWorkspaceDialog';
 import { useWorkspaces } from './hooks/useWorkspaces';
@@ -49,6 +50,7 @@ const App = () => {
                             }}
                         />} />
                         <Route path="/research" element={<Research workspace={activeWorkspace} />} />
+                        <Route path="/chat" element={<Chat workspace={activeWorkspace} documentCount={documents.filter(document => document.workspaceId === activeWorkspace.id).length} />} />
                     </Routes>
                 ) : (
                     <FirstWorkspace onCreateWorkspace={openCreateWorkspace} />
