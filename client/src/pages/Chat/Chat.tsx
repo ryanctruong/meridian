@@ -11,7 +11,7 @@ const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCoun
     const messages = conversation?.messages ?? [];
     const draft = conversation?.draft ?? '';
     const model = conversation?.model ?? 'balanced';
-    const [historyOpen, setHistoryOpen] = useState(true);
+    const [historyOpen, setHistoryOpen] = useState(false);
     const historyDrawer = useRef<HTMLDialogElement>(null);
     const startNewChat = () => {
         newConversation();
