@@ -11,10 +11,12 @@ import FirstWorkspace from './components/FirstWorkspace/FirstWorkspace';
 import CreateWorkspaceDialog from './components/FirstWorkspace/CreateWorkspaceDialog';
 import { useWorkspaces } from './hooks/useWorkspaces';
 import { useDocuments } from './hooks/useDocuments';
+import { useConversations } from './hooks/useConversations';
 
 const App = () => {
     const { workspaces, activeId, createWorkspace, selectWorkspace, renameWorkspace, deleteWorkspace } = useWorkspaces();
     const { documents, addDocuments, deleteDocument } = useDocuments();
+    const chatSession = useConversations();
     const createWorkspaceDialog = useRef<HTMLDialogElement>(null);
     const openCreateWorkspace = () => createWorkspaceDialog.current?.showModal();
     const activeWorkspace = workspaces.find(workspace => workspace.id === activeId);
@@ -50,7 +52,7 @@ const App = () => {
                             }}
                         />} />
                         <Route path="/research" element={<Research workspace={activeWorkspace} />} />
-                        <Route path="/chat" element={<Chat workspace={activeWorkspace} documentCount={documents.filter(document => document.workspaceId === activeWorkspace.id).length} />} />
+                        <Route path="/chat" element={<Chat session={chatSession} workspace={activeWorkspace} documentCount={documents.filter(document => document.workspaceId === activeWorkspace.id).length} />} />
                     </Routes>
                 ) : (
                     <FirstWorkspace onCreateWorkspace={openCreateWorkspace} />

@@ -1,25 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import { conversationTitle, useConversations } from '../../hooks/useConversations';
-import ChatHistory from './components/ChatHistory';
-import { History } from 'lucide-react';
 import { Link } from 'react-router';
+import { History } from 'lucide-react';
+import ChatHistory from './components/ChatHistory';
+import { type ChatSession, type Conversation, type Message } from '../../hooks/useConversations';
 import type { Workspace } from '../../hooks/useWorkspaces';
 import * as Icons from '../../util/icons';
 
-const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCount: number }) => {
-    const { history, conversation, saveError, updateConversation, selectConversation, newConversation } = useConversations(workspace.id);
+const Chat = ({ workspace, documentCount, session }: { workspace: Workspace; documentCount: number; session: ChatSession }) => {
+    const history = session.conversations.filter(chat => chat.workspaceId === workspace.id).sort((a, b) => b.updatedAt - a.updatedAt);
+    const conversation = history.find(chat => chat.id === session.selected[workspace.id]);
     const messages = conversation?.messages ?? [];
     const draft = conversation?.draft ?? '';
     const model = conversation?.model ?? 'balanced';
+    const updateConversation = (changes: Partial<Pick<Conversation, 'messages' | 'draft' | 'model'>>) => session.updateConversation(workspace.id, changes);
     const [historyOpen, setHistoryOpen] = useState(false);
     const historyDrawer = useRef<HTMLDialogElement>(null);
     const startNewChat = () => {
-        newConversation();
+        session.newConversation(workspace.id);
         historyDrawer.current?.close();
         input.current?.focus();
     };
-    const messageArea = useRef<HTMLDivElement>(null);
     const input = useRef<HTMLTextAreaElement>(null);
+    const messageArea = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (messageArea.current) messageArea.current.scrollTop = messageArea.current.scrollHeight;
@@ -32,20 +34,13 @@ const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCoun
         return () => desktop.removeEventListener('change', closeDrawer);
     }, []);
 
-    const historyContent = <ChatHistory history={history} activeId={conversation?.id} onSelect={id => {
-        selectConversation(id);
-        historyDrawer.current?.close();
-    }} onNew={startNewChat} onClose={() => { setHistoryOpen(false); historyDrawer.current?.close(); }} />;
+    const historyContent = <ChatHistory history={history} activeId={conversation?.id} onSelect={id => { session.selectConversation(workspace.id, id); historyDrawer.current?.close(); }} onNew={startNewChat} onClose={() => { setHistoryOpen(false); historyDrawer.current?.close(); }} />;
 
     const sendMessage = () => {
         if (!draft.trim()) return;
-        updateConversation({
-            draft: '',
-            messages: [...messages,
-                { id: crypto.randomUUID(), role: 'user', content: draft.trim() },
-                { id: crypto.randomUUID(), role: 'assistant', content: 'AI responses are not connected yet. Once a model is connected, you’ll be able to explore your workspace documents here.' },
-            ],
-        });
+        const question: Message = { id: crypto.randomUUID(), role: 'user', content: draft.trim() };
+        const response: Message = { id: crypto.randomUUID(), role: 'assistant', content: 'AI responses are not connected yet. Once a model is connected, you’ll be able to explore your workspace documents here.' };
+        updateConversation({ messages: [...messages, question, response], draft: '' });
         input.current?.focus();
     };
 
@@ -54,7 +49,7 @@ const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCoun
             <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col font-casual text-foreground xl:px-4">
                 <header className="mx-auto flex w-full max-w-3xl shrink-0 flex-wrap items-start justify-between gap-3 pb-6 sm:pb-8">
                         <div className="min-w-0 flex-1">
-                            <h1 id="conversation-heading" className="font-professional text-3xl leading-tight font-medium md:text-4xl wrap-anywhere">{conversation?.messages.length ? conversationTitle(conversation) : 'Research Conversation'}</h1>
+                            <h1 id="conversation-heading" className="font-professional text-3xl leading-tight font-medium md:text-4xl wrap-anywhere">Research Conversation</h1>
                             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
                                 <span className="min-w-0 truncate" title={workspace.name}>{workspace.name}</span>
                                 <span aria-hidden="true">·</span>
@@ -65,16 +60,14 @@ const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCoun
                             </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
-                            {messages.length > 0 && <button type="button" onClick={startNewChat} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover">
-                                <Icons.Plus size={16} aria-hidden="true" /> New chat
-                            </button>}
+                            {messages.length > 0 && <button type="button" onClick={startNewChat} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover"><Icons.Plus size={16} aria-hidden="true" />New chat</button>}
                             <button type="button" aria-label="Toggle previous chats" aria-expanded={historyOpen} aria-controls="desktop-chat-history" onClick={() => setHistoryOpen(open => !open)} className="hidden min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover xl:flex"><History size={17} aria-hidden="true" />History</button>
                             <button type="button" aria-label="Open previous chats" aria-haspopup="dialog" aria-controls="chat-history-drawer" onClick={() => historyDrawer.current?.showModal()} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover xl:hidden"><History size={17} aria-hidden="true" />History</button>
                         </div>
                 </header>
 
                 <section aria-labelledby="conversation-heading" className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
-                    <div ref={messageArea} role="log" aria-label="Conversation messages" aria-live="polite" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                    <div ref={messageArea} role="log" aria-live="polite" aria-label="Conversation messages" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                         <div className="mx-auto flex min-h-full max-w-3xl flex-col gap-7 py-4">
                             {messages.length === 0 ? <div className="my-auto py-8">
                                 <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-highlight text-primary"><Icons.PencilSparkles size={22} aria-hidden="true" /></div>
@@ -109,7 +102,6 @@ const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCoun
                                 </div>
                                 <button type="submit" disabled={!draft.trim()} aria-label="Send message" title="Send message" className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-primary text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover disabled:cursor-not-allowed disabled:bg-background-secondary disabled:text-muted"><Icons.ArrowUp size={20} aria-hidden="true" /></button>
                         </form>
-                        {saveError && <p role="alert" className="mt-2 text-sm text-error">{saveError}</p>}
                     </div>
                 </section>
             </div>
