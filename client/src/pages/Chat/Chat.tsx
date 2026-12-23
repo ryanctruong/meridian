@@ -1,26 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
+import { conversationTitle, useConversations } from '../../hooks/useConversations';
+import ChatHistory from './components/ChatHistory';
+import { History } from 'lucide-react';
 import { Link } from 'react-router';
 import type { Workspace } from '../../hooks/useWorkspaces';
 import * as Icons from '../../util/icons';
 
-type Message = { id: string; role: 'user' | 'assistant'; content: string };
-type Conversation = { messages: Message[]; draft: string; model: string };
-const emptyConversation: Conversation = { messages: [], draft: '', model: 'balanced' };
-
 const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCount: number }) => {
-    const [conversations, setConversations] = useState<Record<string, Conversation>>({});
-    const conversation = conversations[workspace.id] ?? emptyConversation;
-    const { messages, draft, model } = conversation;
+    const { history, conversation, saveError, updateConversation, selectConversation, newConversation } = useConversations(workspace.id);
+    const messages = conversation?.messages ?? [];
+    const draft = conversation?.draft ?? '';
+    const model = conversation?.model ?? 'balanced';
+    const [historyOpen, setHistoryOpen] = useState(true);
+    const historyDrawer = useRef<HTMLDialogElement>(null);
+    const startNewChat = () => {
+        newConversation();
+        historyDrawer.current?.close();
+        input.current?.focus();
+    };
     const messageArea = useRef<HTMLDivElement>(null);
     const input = useRef<HTMLTextAreaElement>(null);
 
-    const updateConversation = (changes: Partial<Conversation>) => {
-        setConversations(current => ({ ...current, [workspace.id]: { ...(current[workspace.id] ?? emptyConversation), ...changes } }));
-    };
-
     useEffect(() => {
         if (messageArea.current) messageArea.current.scrollTop = messageArea.current.scrollHeight;
-    }, [messages, workspace.id]);
+    }, [messages.length, conversation?.id, workspace.id]);
+
+    useEffect(() => {
+        const desktop = window.matchMedia('(min-width: 80rem)');
+        const closeDrawer = () => { if (desktop.matches) historyDrawer.current?.close(); };
+        desktop.addEventListener('change', closeDrawer);
+        return () => desktop.removeEventListener('change', closeDrawer);
+    }, []);
+
+    const historyContent = <ChatHistory history={history} activeId={conversation?.id} onSelect={id => {
+        selectConversation(id);
+        historyDrawer.current?.close();
+    }} onNew={startNewChat} onClose={() => { setHistoryOpen(false); historyDrawer.current?.close(); }} />;
 
     const sendMessage = () => {
         if (!draft.trim()) return;
@@ -35,11 +50,11 @@ const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCoun
     };
 
     return (
-        <div className="flex h-[calc(100dvh-2rem)] min-h-0 w-full justify-center">
-            <div className="flex h-full min-h-0 w-full min-w-0 max-w-3xl flex-col font-casual text-foreground">
-                <header className="flex shrink-0 flex-wrap items-start justify-between gap-3 pt-2 pb-6 sm:pt-4 sm:pb-8">
+        <div className="flex h-[calc(100dvh-2rem)] min-h-0 w-full gap-6 py-2 sm:py-4">
+            <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col font-casual text-foreground xl:px-4">
+                <header className="mx-auto flex w-full max-w-3xl shrink-0 flex-wrap items-start justify-between gap-3 pb-6 sm:pb-8">
                         <div className="min-w-0 flex-1">
-                            <h1 id="conversation-heading" className="font-professional text-3xl leading-tight font-medium md:text-4xl">Research Conversation</h1>
+                            <h1 id="conversation-heading" className="font-professional text-3xl leading-tight font-medium md:text-4xl wrap-anywhere">{conversation?.messages.length ? conversationTitle(conversation) : 'Research Conversation'}</h1>
                             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
                                 <span className="min-w-0 truncate" title={workspace.name}>{workspace.name}</span>
                                 <span aria-hidden="true">·</span>
@@ -49,12 +64,16 @@ const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCoun
                                 </Link>
                             </div>
                         </div>
-                        {messages.length > 0 && <button type="button" onClick={() => { updateConversation({ messages: [], draft: '' }); input.current?.focus(); }} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover">
-                            <Icons.Plus size={16} aria-hidden="true" /> New chat
-                        </button>}
+                        <div className="flex shrink-0 items-center gap-1">
+                            {messages.length > 0 && <button type="button" onClick={startNewChat} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover">
+                                <Icons.Plus size={16} aria-hidden="true" /> New chat
+                            </button>}
+                            <button type="button" aria-label="Toggle previous chats" aria-expanded={historyOpen} aria-controls="desktop-chat-history" onClick={() => setHistoryOpen(open => !open)} className="hidden min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover xl:flex"><History size={17} aria-hidden="true" />History</button>
+                            <button type="button" aria-label="Open previous chats" aria-haspopup="dialog" aria-controls="chat-history-drawer" onClick={() => historyDrawer.current?.showModal()} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover xl:hidden"><History size={17} aria-hidden="true" />History</button>
+                        </div>
                 </header>
 
-                <section aria-labelledby="conversation-heading" className="flex min-h-0 flex-1 flex-col">
+                <section aria-labelledby="conversation-heading" className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
                     <div ref={messageArea} role="log" aria-label="Conversation messages" aria-live="polite" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                         <div className="mx-auto flex min-h-full max-w-3xl flex-col gap-7 py-4">
                             {messages.length === 0 ? <div className="my-auto py-8">
@@ -90,9 +109,12 @@ const Chat = ({ workspace, documentCount }: { workspace: Workspace; documentCoun
                                 </div>
                                 <button type="submit" disabled={!draft.trim()} aria-label="Send message" title="Send message" className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-primary text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-hover disabled:cursor-not-allowed disabled:bg-background-secondary disabled:text-muted"><Icons.ArrowUp size={20} aria-hidden="true" /></button>
                         </form>
+                        {saveError && <p role="alert" className="mt-2 text-sm text-error">{saveError}</p>}
                     </div>
                 </section>
             </div>
+            <aside id="desktop-chat-history" aria-label="Previous chats" className={`${historyOpen ? 'xl:block' : ''} hidden h-full w-72 shrink-0 rounded-2xl border border-border bg-surface p-4`}>{historyContent}</aside>
+            <dialog ref={historyDrawer} id="chat-history-drawer" aria-label="Previous chats" onClick={event => { if (event.target === event.currentTarget) historyDrawer.current?.close(); }} className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-80 max-w-[90vw] border-0 border-l border-border bg-background p-5 backdrop:bg-foreground/40">{historyContent}</dialog>
         </div>
     );
 };
