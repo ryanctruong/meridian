@@ -6,9 +6,19 @@ load_dotenv(Path(__file__).with_name('.env'))
 
 DATABASE_URL = os.getenv('DATABASE_URL', '')
 CLERK_ISSUER_URL = os.getenv('CLERK_ISSUER_URL', '').rstrip('/')
-GCP_PROJECT_ID = os.getenv('GCP_PROJECT_ID', 'rt-pweb-prod')
+GCP_PROJECT_ID = os.getenv('GCP_PROJECT_ID', '')
+
+VERTEX_AI_LOCATION = os.getenv('VERTEX_AI_LOCATION', 'us-central1')
+VERTEX_EMBEDDING_MODEL = os.getenv('VERTEX_EMBEDDING_MODEL', 'text-embedding-005')
+
+RAG_WORKER_TOKEN = os.getenv('RAG_WORKER_TOKEN', '')
+RAG_MAX_ATTEMPTS = int(os.getenv('RAG_MAX_ATTEMPTS', '5'))
+RAG_CHUNK_SIZE = int(os.getenv('RAG_CHUNK_SIZE', '4000'))
+RAG_CHUNK_OVERLAP = int(os.getenv('RAG_CHUNK_OVERLAP', '400'))
+
 GCS_DOCUMENTS_BUCKET = os.getenv('GCS_DOCUMENTS_BUCKET', '')
 MAX_DOCUMENT_SIZE = 20 * 1024 * 1024
+
 FRONTEND_ORIGINS = [origin.strip().rstrip('/') for origin in os.getenv(
     'FRONTEND_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173'
 ).split(',') if origin.strip()]
