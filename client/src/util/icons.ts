@@ -21,5 +21,7 @@ export {
     Search,
     Trash2,
     Download,
+    Ellipsis,
+    LoaderCircle,
     X,
 } from 'lucide-react';

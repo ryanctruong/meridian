@@ -19,7 +19,7 @@ const DeleteDocumentDialog = ({ dialogRef, document, mode, onClose, onConfirm }:
             <h2 id="delete-heading" className="font-professional text-xl font-medium">{mode === 'detach' ? 'Remove from workspace?' : 'Delete from library?'}</h2>
             <p className="mt-3 wrap-break-word font-casual text-sm leading-relaxed text-muted">
                 {mode === 'detach' ? `Remove “${document?.name}” from this workspace? The file will stay in your library and other workspaces.`
-                    : `Delete “${document?.name}” from your library and all ${document?.workspaceIds.length ?? 0} attached workspaces? This cannot be undone.`}
+                    : `Permanently delete “${document?.name}” from your library?${document?.workspaceIds.length ? ` It will also be removed from ${document.workspaceIds.length === 1 ? 'its workspace' : `all ${document.workspaceIds.length} attached workspaces`}.` : ''} This cannot be undone.`}
             </p>
             {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
             <div className="mt-6 flex justify-end gap-3 font-casual">
