@@ -11,8 +11,8 @@ type WorkspaceProps = {
     documents: WorkspaceDocument[];
     onCreateWorkspace: () => void;
     onSelectWorkspace: (id: string) => void;
-    onRenameWorkspace: (id: string, name: string) => void;
-    onDeleteWorkspace: (id: string) => void;
+    onRenameWorkspace: (id: string, name: string) => Promise<void>;
+    onDeleteWorkspace: (id: string) => Promise<void>;
 };
 
 const Workspace = ({ workspaces, documents, onCreateWorkspace, onSelectWorkspace, onRenameWorkspace, onDeleteWorkspace }: WorkspaceProps) => {

@@ -14,7 +14,7 @@ import { useDocuments } from './hooks/useDocuments';
 import { useConversations } from './hooks/useConversations';
 
 const App = () => {
-    const { workspaces, activeId, createWorkspace, selectWorkspace, renameWorkspace, deleteWorkspace } = useWorkspaces();
+    const { workspaces, activeId, loading, error, retry, createWorkspace, selectWorkspace, renameWorkspace, deleteWorkspace } = useWorkspaces();
     const { documents, addDocuments, deleteDocument } = useDocuments();
     const chatSession = useConversations();
     const createWorkspaceDialog = useRef<HTMLDialogElement>(null);
@@ -25,7 +25,11 @@ const App = () => {
         <div className="flex min-h-screen">
             <Navbar workspaces={workspaces} activeId={activeId} onSelectWorkspace={selectWorkspace} onCreateWorkspace={openCreateWorkspace} />
             <main className="min-w-0 flex-1 p-4">
-                {activeWorkspace ? (
+                {loading ? <p role="status" className="p-6 text-muted">Loading your workspaces…</p>
+                : error ? <div role="alert" className="flex flex-col items-start gap-3 p-6 font-casual">
+                    <p>{error}</p>
+                    <button type="button" onClick={retry} className="min-h-11 cursor-pointer rounded-xl bg-primary px-4 text-white">Try again</button>
+                </div> : activeWorkspace ? (
                     <Routes>
                         <Route
                             path="/"
@@ -46,9 +50,9 @@ const App = () => {
                             onCreateWorkspace={openCreateWorkspace}
                             onSelectWorkspace={selectWorkspace}
                             onRenameWorkspace={renameWorkspace}
-                            onDeleteWorkspace={id => {
+                            onDeleteWorkspace={async id => {
+                                await deleteWorkspace(id);
                                 documents.filter(document => document.workspaceId === id).forEach(document => deleteDocument(document.id));
-                                deleteWorkspace(id);
                             }}
                         />} />
                         <Route path="/research" element={<Research workspace={activeWorkspace} />} />
