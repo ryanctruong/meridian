@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Workspace as WorkspaceItem } from '../../hooks/useWorkspaces';
-import type { WorkspaceDocument } from '../../hooks/useDocuments';
+import type { LibraryDocument } from '../../hooks/useDocuments';
 import WorkspaceHeader from './components/WorkspaceHeader';
 import WorkspaceCard from './components/WorkspaceCard';
 import WorkspaceActionDialog, { type WorkspaceAction } from './components/WorkspaceActionDialog';
@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router';
 
 type WorkspaceProps = {
     workspaces: WorkspaceItem[];
-    documents: WorkspaceDocument[];
+    documents: LibraryDocument[];
     onCreateWorkspace: () => void;
     onSelectWorkspace: (id: string) => void;
     onRenameWorkspace: (id: string, name: string) => Promise<void>;
@@ -32,7 +32,7 @@ const Workspace = ({ workspaces, documents, onCreateWorkspace, onSelectWorkspace
                         <WorkspaceCard
                             key={workspace.id}
                             workspace={workspace}
-                            documentCount={documents.filter(document => document.workspaceId === workspace.id).length}
+                            documentCount={documents.filter(document => document.status === 'ready' && document.workspaceIds.includes(workspace.id)).length}
                             onOpen={() => { onSelectWorkspace(workspace.id); navigate('/'); }}
                             onRename={() => openAction('rename', workspace)}
                             onDelete={() => openAction('delete', workspace)}

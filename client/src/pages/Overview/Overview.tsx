@@ -3,6 +3,7 @@ import * as Icons from '../../util/icons';
 import BlueButton from '../../components/BlueButton/BlueButton';
 import WhiteBox from '../../components/WhiteBox/WhiteBox';
 import type { Workspace } from '../../hooks/useWorkspaces';
+import type { LibraryDocument } from '../../hooks/useDocuments';
 
 const features = [
     {
@@ -29,9 +30,10 @@ type OverviewProps = {
     workspace: Workspace;
     workspaces: Workspace[];
     onSelectWorkspace: (id: string) => void;
+    documents: LibraryDocument[];
 };
 
-const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) => {
+const Overview = ({ workspace, workspaces, onSelectWorkspace, documents }: OverviewProps) => {
     const navigate = useNavigate();
 
     return (
@@ -84,7 +86,9 @@ const Overview = ({ workspace, workspaces, onSelectWorkspace }: OverviewProps) =
                 </WhiteBox>
                 <WhiteBox as="section" aria-labelledby="recent-documents">
                     <h2 id="recent-documents" className="font-professional text-lg font-medium text-foreground">Recent documents</h2>
-                    <p className="mt-2 font-casual text-sm leading-relaxed text-muted">No documents in this workspace yet.</p>
+                    {documents.length ? <ul className="mt-2 space-y-2 font-casual text-sm">
+                        {documents.slice(0, 3).map(document => <li key={document.id}><Link to="/documents" className="block truncate text-primary underline underline-offset-4" title={document.name}>{document.name}</Link></li>)}
+                    </ul> : <p className="mt-2 font-casual text-sm leading-relaxed text-muted">No documents in this workspace yet.</p>}
                 </WhiteBox>
             </div>
             <WhiteBox as="section" aria-labelledby="your-workspaces">

@@ -47,7 +47,7 @@ const WorkspaceActionDialog = ({ dialogRef, action, onRenameWorkspace, onDeleteW
                 <h2 id="workspace-action-title" className="font-professional text-2xl font-medium">{action.type === 'rename' ? 'Rename workspace' : 'Delete workspace?'}</h2>
                 {action.type === 'rename' ? <label className="flex flex-col gap-2 text-sm">Workspace name
                     <input autoFocus required disabled={saving} maxLength={120} name="name" defaultValue={action.workspace.name} onInput={event => event.currentTarget.setCustomValidity('')} className="min-h-11 rounded-lg border border-border bg-background px-3 focus-visible:outline-2 focus-visible:outline-accent-hover" />
-                </label> : <p className="wrap-break-word text-sm leading-relaxed text-muted">“{action.workspace.name}” and its documents will be deleted. This cannot be undone.</p>}
+                </label> : <p className="wrap-break-word text-sm leading-relaxed text-muted">Delete “{action.workspace.name}”? Its document attachments will be removed. The files will stay in your library. This cannot be undone.</p>}
                 {error && <p role="alert" className="text-sm text-error">{error}</p>}
                 <div className="flex justify-end gap-2">
                     <button type="button" disabled={saving} onClick={() => dialogRef.current?.close()} className="min-h-11 cursor-pointer rounded-xl px-4 text-sm hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-accent-hover">Cancel</button>

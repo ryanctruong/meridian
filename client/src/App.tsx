@@ -15,11 +15,13 @@ import { useConversations } from './hooks/useConversations';
 
 const App = () => {
     const { workspaces, activeId, loading, error, retry, createWorkspace, selectWorkspace, renameWorkspace, deleteWorkspace } = useWorkspaces();
-    const { documents, addDocuments, deleteDocument } = useDocuments();
+    const documentSession = useDocuments();
     const chatSession = useConversations();
     const createWorkspaceDialog = useRef<HTMLDialogElement>(null);
     const openCreateWorkspace = () => createWorkspaceDialog.current?.showModal();
     const activeWorkspace = workspaces.find(workspace => workspace.id === activeId);
+    const attachedDocuments = documentSession.documents.filter(document => document.status === 'ready' && document.workspaceIds.includes(activeId));
+    const firstWorkspace = <FirstWorkspace onCreateWorkspace={openCreateWorkspace} />;
 
     return (
         <div className="flex min-h-screen">
@@ -29,37 +31,24 @@ const App = () => {
                 : error ? <div role="alert" className="flex flex-col items-start gap-3 p-6 font-casual">
                     <p>{error}</p>
                     <button type="button" onClick={retry} className="min-h-11 cursor-pointer rounded-xl bg-primary px-4 text-white">Try again</button>
-                </div> : activeWorkspace ? (
+                </div> : (
                     <Routes>
-                        <Route
-                            path="/"
-                            element={<Overview workspace={activeWorkspace} workspaces={workspaces} onSelectWorkspace={selectWorkspace} />}
-                        />
-                        <Route path="/documents" element={
-                            <Documents
-                                key={activeWorkspace.id}
-                                workspace={activeWorkspace}
-                                documents={documents.filter(document => document.workspaceId === activeWorkspace.id)}
-                                onAddDocuments={files => addDocuments(activeWorkspace.id, files)}
-                                onDeleteDocument={deleteDocument}
-                            />
-                        } />
+                        <Route path="/" element={activeWorkspace ? <Overview workspace={activeWorkspace} workspaces={workspaces} onSelectWorkspace={selectWorkspace} documents={attachedDocuments} /> : firstWorkspace} />
+                        <Route path="/documents" element={<Documents key={activeWorkspace?.id ?? 'library'} workspace={activeWorkspace} session={documentSession} />} />
                         <Route path="/workspaces" element={<Workspace
                             workspaces={workspaces}
-                            documents={documents}
+                            documents={documentSession.documents}
                             onCreateWorkspace={openCreateWorkspace}
                             onSelectWorkspace={selectWorkspace}
                             onRenameWorkspace={renameWorkspace}
                             onDeleteWorkspace={async id => {
                                 await deleteWorkspace(id);
-                                documents.filter(document => document.workspaceId === id).forEach(document => deleteDocument(document.id));
+                                documentSession.forgetWorkspace(id);
                             }}
                         />} />
-                        <Route path="/research" element={<Research workspace={activeWorkspace} />} />
-                        <Route path="/chat" element={<Chat session={chatSession} workspace={activeWorkspace} documentCount={documents.filter(document => document.workspaceId === activeWorkspace.id).length} />} />
+                        <Route path="/research" element={activeWorkspace ? <Research workspace={activeWorkspace} /> : firstWorkspace} />
+                        <Route path="/chat" element={activeWorkspace ? <Chat session={chatSession} workspace={activeWorkspace} documentCount={attachedDocuments.length} /> : firstWorkspace} />
                     </Routes>
-                ) : (
-                    <FirstWorkspace onCreateWorkspace={openCreateWorkspace} />
                 )}
             </main>
             <CreateWorkspaceDialog dialogRef={createWorkspaceDialog} onCreateWorkspace={createWorkspace} />
