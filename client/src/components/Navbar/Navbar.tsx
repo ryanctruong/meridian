@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router';
+import { UserButton, useUser } from '@clerk/react';
 import * as Icons from '../../util/icons';
 import type { Workspace } from '../../hooks/useWorkspaces';
 import WorkspaceDropdown from './WorkspaceDropdown';
@@ -21,7 +22,11 @@ type NavbarProps = {
     onCreateWorkspace: () => void;
 };
 
-const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, onSelectWorkspace, onCreateWorkspace }: NavbarProps & { onNavigate?: () => void }) => (
+const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, onSelectWorkspace, onCreateWorkspace }: NavbarProps & { onNavigate?: () => void }) => {
+    const { user } = useUser();
+    const accountName = user?.fullName || user?.primaryEmailAddress?.emailAddress || 'Your account';
+
+    return (
         <nav aria-label="Main navigation" className="flex min-h-full w-full min-w-0 flex-col justify-between gap-8 bg-background p-4 border-r border-border">
             <div className="flex flex-col">
                 <div className="flex items-center gap-2 border-b-2 border-border pb-4">
@@ -65,15 +70,17 @@ const NavigationContent = ({ onNavigate, workspaces: savedWorkspaces, activeId, 
                 </div>
             </div>
             <div className="flex items-center justify-between border-t border-border pt-4">
-                <div className="flex flex-col font-professional">
-                    <p className="text-muted font-semibold">Ryan Truong</p>
+                <div className="min-w-0 flex-1 font-casual">
+                    <p className="truncate text-sm font-semibold text-foreground" title={accountName}>{accountName}</p>
+                    <p className="text-xs text-muted">Your account</p>
                 </div>
-                <div className="text-primary">
-                    <Icons.PersonEllipse size={25} />
+                <div className="ml-3 shrink-0">
+                    <UserButton />
                 </div>
             </div>
         </nav>
-);
+    );
+};
 
 const Navbar = (props: NavbarProps) => {
     const drawer = useRef<HTMLDialogElement>(null);
