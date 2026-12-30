@@ -85,6 +85,7 @@ const Documents = ({ workspace, session }: DocumentsProps) => {
                     <Icons.Upload size={17} aria-hidden="true" />Upload documents
                 </BlueButton>
             </header>
+            {session.documents.some(document => document.status === 'ready' && ['pending', 'processing'].includes(document.processingStatus)) && <p role="status" className="text-xs leading-relaxed text-muted">Uploaded documents become ready for chat after processing. Status updates automatically. Keep the local document worker running while testing uploads.</p>}
 
             {workspace && <section aria-label="Current workspace" className="flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-accent/15 bg-highlight/25 px-4 py-3.5 sm:gap-4 sm:px-5">
                 <span className="shrink-0 rounded-lg border border-accent/15 bg-surface p-2.5 text-primary"><Icons.Folder size={20} strokeWidth={1.5} aria-hidden="true" /></span>
@@ -104,6 +105,7 @@ const Documents = ({ workspace, session }: DocumentsProps) => {
             </div>}
 
             <WhiteBox padding="none" className="min-w-0">
+                {session.updateError && <p role="status" className="px-5 py-3 text-sm text-muted">{session.updateError}</p>}
                 <div role="group" aria-label="Document view" className="flex gap-1 overflow-x-auto border-b border-border px-3 sm:gap-4 sm:px-5">
                     {views.map(view => <button key={view.id} type="button" aria-label={`${view.label} (${session.loading || session.error ? 'loading' : view.count})`} aria-pressed={scope === view.id} onClick={() => setScope(view.id)}
                         className={`flex min-h-14 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-2 py-3 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent-hover ${scope === view.id ? 'border-primary font-medium text-primary' : 'border-transparent text-muted hover:text-foreground'}`}>
@@ -118,6 +120,7 @@ const Documents = ({ workspace, session }: DocumentsProps) => {
                     <button type="button" onClick={session.retry} className="min-h-11 cursor-pointer rounded-lg bg-primary px-4 text-sm text-white focus-visible:outline-2 focus-visible:outline-accent-hover">Try again</button>
                 </div> : <DocumentLibrary key={`${scope}:${uploadVersion}`} documents={visible} scope={scope} busy={busy} workspaceId={workspace?.id} workspaceName={workspace?.name}
                     onAttach={attach} onDetach={detach} onDownload={session.download} onBulkAction={bulkAction} onUpload={openUpload} onShowLibrary={() => setScope('library')}
+                    onRetryProcessing={document => session.retryProcessing(document.id)}
                     onRequestDelete={document => { setPendingDelete(document); deleteDialog.current?.showModal(); }} />}
             </WhiteBox>
             <p className="px-1 text-xs leading-relaxed text-muted"><Icons.Paperclip size={13} className="mr-1 inline-block align-text-bottom" aria-hidden="true" />Attaching a document adds it to a workspace. Removing it keeps the original in your library.</p>

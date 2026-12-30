@@ -8,6 +8,7 @@ export type LibraryDocument = {
     sizeBytes: number;
     mimeType: string;
     status: 'ready' | 'deleting';
+    processingStatus: 'pending' | 'processing' | 'ready' | 'failed';
     createdAt: number;
     workspaceIds: string[];
 };
@@ -15,12 +16,14 @@ export type LibraryDocument = {
 type ApiDocument = {
     id: string; name: string; size_bytes: number; mime_type: string;
     status: 'ready' | 'deleting'; created_at: string; workspace_ids: string[];
+    processing_status: LibraryDocument['processingStatus'];
 };
 export type UploadSummary = { uploaded: number; reused: number; errors: string[] };
 const apiBase = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 const fromApi = (document: ApiDocument): LibraryDocument => ({
     id: document.id, name: document.name, sizeBytes: document.size_bytes, mimeType: document.mime_type,
     status: document.status, createdAt: Date.parse(document.created_at), workspaceIds: document.workspace_ids,
+    processingStatus: document.processing_status,
 });
 
 export function useDocuments() {
@@ -28,11 +31,13 @@ export function useDocuments() {
     const [documents, setDocuments] = useState<LibraryDocument[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [updateError, setUpdateError] = useState('');
     const [busy, setBusy] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const mounted = useRef(false);
     const ready = useRef(false);
     const saving = useRef(false);
+    const revision = useRef(0);
 
     const request = useCallback(async (path: string, options: RequestInit = {}) => {
         const token = await getToken();
@@ -48,12 +53,14 @@ export function useDocuments() {
         return response;
     }, [getToken]);
 
-    const refresh = useCallback(async (signal?: AbortSignal) => {
+    const refresh = useCallback(async (signal?: AbortSignal, reconcile = false) => {
+        const version = revision.current;
         const response = await request('/documents', { signal });
         const items: ApiDocument[] = await response.json();
-        if (mounted.current && !signal?.aborted) {
+        if (mounted.current && !signal?.aborted && version === revision.current && (!saving.current || reconcile)) {
             setDocuments(items.map(fromApi));
             setError('');
+            setUpdateError('');
             ready.current = true;
         }
     }, [request]);
@@ -68,6 +75,22 @@ export function useDocuments() {
         return () => { mounted.current = false; controller.abort(); };
     }, [refresh, attempt]);
 
+    const needsUpdates = documents.some(document => document.status === 'ready' && document.processingStatus !== 'ready');
+    useEffect(() => {
+        if (loading || !needsUpdates) return;
+        const controller = new AbortController();
+        let timer: ReturnType<typeof setTimeout>;
+        const poll = async () => {
+            if (!saving.current) {
+                try { await refresh(controller.signal); }
+                catch { if (!controller.signal.aborted) setUpdateError('Status updates are temporarily unavailable. Retrying automatically…'); }
+            }
+            if (!controller.signal.aborted) timer = setTimeout(poll, 5000);
+        };
+        timer = setTimeout(poll, 5000);
+        return () => { controller.abort(); clearTimeout(timer); };
+    }, [loading, needsUpdates, refresh]);
+
     const upsert = (item: ApiDocument) => {
         if (!mounted.current) return;
         const document = fromApi(item);
@@ -79,16 +102,18 @@ export function useDocuments() {
         if (!ready.current) throw new Error('Load your document library before making changes.');
         if (saving.current) throw new Error('A document change is still saving. Please wait.');
         saving.current = true;
+        revision.current++;
         setBusy(true);
         try {
             return await action();
         } catch (cause) {
             // Reconcile operations whose server commit or GCS deletion may have
             // completed before the connection failed.
-            await refresh().catch(() => {});
+            await refresh(undefined, true).catch(() => {});
             throw cause;
         } finally {
             saving.current = false;
+            revision.current++;
             if (mounted.current) setBusy(false);
         }
     };
@@ -130,6 +155,11 @@ export function useDocuments() {
         if (mounted.current) setDocuments(current => current.filter(document => document.id !== documentId));
     });
 
+    const retryProcessing = (documentId: string) => mutate(async () => {
+        const response = await request(`/documents/${encodeURIComponent(documentId)}/processing/retry`, { method: 'POST' });
+        upsert(await response.json());
+    });
+
     const download = async (document: LibraryDocument) => {
         const response = await request(`/documents/${encodeURIComponent(document.id)}/download`);
         const blob = await response.blob();
@@ -141,7 +171,7 @@ export function useDocuments() {
     })));
 
     const retry = () => { setLoading(true); setError(''); setAttempt(current => current + 1); };
-    return { documents, loading, error, busy, retry, addDocuments, attachDocument, detachDocument, deleteDocument, download, forgetWorkspace };
+    return { documents, loading, error, updateError, busy, retry, retryProcessing, addDocuments, attachDocument, detachDocument, deleteDocument, download, forgetWorkspace };
 }
 
 export type DocumentSession = ReturnType<typeof useDocuments>;

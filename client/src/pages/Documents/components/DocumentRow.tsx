@@ -12,6 +12,7 @@ export type DocumentRowActions = {
     onDetach: (document: LibraryDocument) => Promise<void>;
     onDownload: (document: LibraryDocument) => Promise<void>;
     onRequestDelete: (document: LibraryDocument) => void;
+    onRetryProcessing: (document: LibraryDocument) => Promise<void>;
 };
 
 type DocumentRowProps = DocumentRowActions & {
@@ -27,21 +28,22 @@ const fileColors: Record<string, string> = {
     md: 'border-border bg-background-secondary/70 text-foreground',
 };
 
-const DocumentRow = ({ document, busy, workspaceId, workspaceName, selected, onSelect, onAttach, onDetach, onDownload, onRequestDelete }: DocumentRowProps) => {
+const DocumentRow = ({ document, busy, workspaceId, workspaceName, selected, onSelect, onAttach, onDetach, onDownload, onRequestDelete, onRetryProcessing }: DocumentRowProps) => {
     const menu = useRef<HTMLDetailsElement>(null);
     const [error, setError] = useState('');
-    const [pending, setPending] = useState<'attach' | 'detach' | 'download' | null>(null);
+    const [pending, setPending] = useState<'attach' | 'detach' | 'download' | 'retry' | null>(null);
     const attached = !!workspaceId && document.workspaceIds.includes(workspaceId);
     const available = document.status === 'ready';
     const extension = fileExtension(document.name);
     const otherCount = document.workspaceIds.filter(id => id !== workspaceId).length;
     const disabled = busy || pending !== null;
 
-    const run = async (action: 'attach' | 'detach' | 'download') => {
+    const run = async (action: 'attach' | 'detach' | 'download' | 'retry') => {
         if (pending) return;
         setError(''); setPending(action);
         try {
-            if (action === 'download') await onDownload(document);
+            if (action === 'retry') await onRetryProcessing(document);
+            else if (action === 'download') await onDownload(document);
             else if (action === 'attach') await onAttach(document);
             else await onDetach(document);
         } catch (cause) {
@@ -65,6 +67,13 @@ const DocumentRow = ({ document, busy, workspaceId, workspaceName, selected, onS
                         {otherCount > 0 && <><span aria-hidden="true">·</span><span>{workspaceId ? `${otherCount} other ${otherCount === 1 ? 'workspace' : 'workspaces'}` : `${otherCount} ${otherCount === 1 ? 'workspace' : 'workspaces'}`}</span></>}
                         {(workspaceId || !available) && <span className="inline-flex items-center gap-1 xl:hidden"><span aria-hidden="true">·</span>{status}</span>}
                     </div>
+                    {available && <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                        <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 ${document.processingStatus === 'failed' ? 'bg-error-subtle text-error' : document.processingStatus === 'ready' ? 'bg-highlight/60 text-primary' : 'bg-background-secondary text-muted'}`}>
+                            {document.processingStatus === 'processing' && <Icons.LoaderCircle size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+                            {{ pending: 'Queued for processing', processing: 'Processing', ready: 'Ready for chat', failed: 'Processing failed' }[document.processingStatus]}
+                        </span>
+                        {document.processingStatus === 'failed' && <span className="text-muted">Text extraction or indexing failed. Retry processing; if it fails again, check that the file contains readable text.</span>}
+                    </div>}
                 </div>
             </div>
             <div className="hidden min-w-0 text-xs xl:block" title={workspaceName}>
@@ -74,6 +83,8 @@ const DocumentRow = ({ document, busy, workspaceId, workspaceName, selected, onS
                 {new Date(document.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
             </time>
             <div className="col-span-2 flex items-center justify-end gap-1 xl:col-span-1">
+                {available && document.processingStatus === 'failed' && <button type="button" disabled={disabled} onClick={() => void run('retry')} aria-label={`Retry processing ${document.name}`}
+                    className="min-h-10 cursor-pointer rounded-lg px-3 text-xs font-medium text-primary hover:bg-highlight disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent-hover">{pending === 'retry' ? 'Queuing…' : 'Retry processing'}</button>}
                 {workspaceId && available && <button type="button" disabled={disabled} onClick={() => void run(attached ? 'detach' : 'attach')}
                     aria-label={`${attached ? 'Remove' : 'Attach'} ${document.name} ${attached ? 'from' : 'to'} ${workspaceName ?? 'this workspace'}`}
                     className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors disabled:cursor-default disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent-hover ${attached ? 'text-muted hover:bg-background-secondary hover:text-foreground' : 'border border-primary/15 bg-highlight/40 text-primary hover:bg-highlight'}`}>
