@@ -13,6 +13,7 @@ class Document(BaseModel):
     status: Literal['ready', 'deleting']
     created_at: datetime
     workspace_ids: list[UUID]
+    processing_status: Literal['pending', 'processing', 'ready', 'failed'] = 'pending'
 
 
 class DocumentUploadResult(BaseModel):

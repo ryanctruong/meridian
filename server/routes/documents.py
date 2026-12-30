@@ -43,6 +43,10 @@ def delete_document(document_id: UUID, user_id: UUID = Depends(current_user_id),
     document_service.delete_document(conn, user_id, document_id)
     return Response(status_code=204)
 
+@document_router.post('/documents/{document_id}/processing/retry', response_model=Document)
+def retry_processing(document_id: UUID, user_id: UUID = Depends(current_user_id), conn=Depends(get_db)):
+    return document_service.retry_processing(conn, user_id, document_id)
+
 @document_router.post('/workspaces/{workspace_id}/documents', response_model=Document)
 def attach_document(workspace_id: UUID, body: AttachDocument,
                     user_id: UUID = Depends(current_user_id), conn=Depends(get_db)):

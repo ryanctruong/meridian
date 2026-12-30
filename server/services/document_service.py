@@ -30,6 +30,15 @@ def public_document(conn, user_id: UUID, document_id: UUID):
 def list_documents(conn, user_id: UUID):
     return conn.execute(get_query('documents/list.sql'), (user_id,)).fetchall()
 
+def retry_processing(conn, user_id: UUID, document_id: UUID):
+    with conn.transaction():
+        lock_account(conn, user_id)
+        get_document(conn, user_id, document_id, ready_only=True)
+        retried = conn.execute(get_query('documents/retry_processing.sql'), (document_id, user_id)).fetchone()
+        if retried is None:
+            raise HTTPException(409, 'Only failed documents can be retried. Refresh to see the latest status.')
+        return public_document(conn, user_id, document_id)
+
 def upload_document(conn, user_id: UUID, file: UploadFile, workspace_id: UUID | None):
     # Check workspace access before inspecting content or contacting GCS.
     if workspace_id is not None:
