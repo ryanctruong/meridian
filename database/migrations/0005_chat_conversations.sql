@@ -1,4 +1,3 @@
--- Run once in Neon's SQL editor after the document/attachment SQL.
 BEGIN;
 
 CREATE TABLE meridian.chat_conversations (

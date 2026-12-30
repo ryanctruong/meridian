@@ -1,4 +1,3 @@
--- Run once in Neon's SQL editor after 0003_rag_documents.sql.
 BEGIN;
 
 ALTER TABLE meridian.document_processing
