@@ -10,6 +10,11 @@ GCP_PROJECT_ID = os.getenv('GCP_PROJECT_ID', '')
 
 VERTEX_AI_LOCATION = os.getenv('VERTEX_AI_LOCATION', 'us-central1')
 VERTEX_EMBEDDING_MODEL = os.getenv('VERTEX_EMBEDDING_MODEL', 'text-embedding-005')
+VERTEX_CHAT_MODEL = os.getenv('VERTEX_CHAT_MODEL', 'gemini-3.8-flash')
+VERTEX_CHAT_LOCATION = os.getenv('VERTEX_CHAT_LOCATION', 'global')
+CHAT_TOP_K = int(os.getenv('CHAT_TOP_K', '6'))
+CHAT_MIN_SIMILARITY = float(os.getenv('CHAT_MIN_SIMILARITY', '0.3'))
+CHAT_CONTEXT_CHARS = int(os.getenv('CHAT_CONTEXT_CHARS', '24000'))
 
 RAG_WORKER_TOKEN = os.getenv('RAG_WORKER_TOKEN', '')
 RAG_MAX_ATTEMPTS = int(os.getenv('RAG_MAX_ATTEMPTS', '5'))
