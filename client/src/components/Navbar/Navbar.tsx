@@ -109,8 +109,8 @@ const Navbar = (props: NavbarProps) => {
     }, []);
 
     return (
-        <aside className="w-16 shrink-0 bg-background md:w-64">
-            <div className="sticky top-0 flex flex-col items-center gap-4 py-4 md:hidden">
+        <aside className="sticky top-0 h-dvh w-16 shrink-0 self-start bg-background md:w-64">
+            <div className="flex flex-col items-center gap-4 py-4 md:hidden">
                 <div className="rounded-xl bg-primary p-2" aria-label="Meridian">
                     <Icons.PencilSparkles className="text-background" size={16} aria-hidden="true" />
                 </div>
@@ -125,7 +125,7 @@ const Navbar = (props: NavbarProps) => {
                     <Icons.Menu size={24} aria-hidden="true" />
                 </button>
             </div>
-            <div className="hidden min-h-dvh md:flex">
+            <div className="hidden h-full overflow-y-auto overscroll-contain md:flex">
                 <NavigationContent {...props} />
             </div>
             <dialog
