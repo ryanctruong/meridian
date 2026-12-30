@@ -16,7 +16,7 @@ import { useConversations } from './hooks/useConversations';
 const App = () => {
     const { workspaces, activeId, loading, error, retry, createWorkspace, selectWorkspace, renameWorkspace, deleteWorkspace } = useWorkspaces();
     const documentSession = useDocuments();
-    const chatSession = useConversations();
+    const chatSession = useConversations(activeId);
     const createWorkspaceDialog = useRef<HTMLDialogElement>(null);
     const openCreateWorkspace = () => createWorkspaceDialog.current?.showModal();
     const activeWorkspace = workspaces.find(workspace => workspace.id === activeId);
@@ -47,7 +47,7 @@ const App = () => {
                             }}
                         />} />
                         <Route path="/research" element={activeWorkspace ? <Research workspace={activeWorkspace} /> : firstWorkspace} />
-                        <Route path="/chat" element={activeWorkspace ? <Chat session={chatSession} workspace={activeWorkspace} documentCount={attachedDocuments.length} /> : firstWorkspace} />
+                        <Route path="/chat" element={activeWorkspace ? <Chat key={activeWorkspace.id} session={chatSession} workspace={activeWorkspace} documentCount={attachedDocuments.length} /> : firstWorkspace} />
                     </Routes>
                 )}
             </main>
