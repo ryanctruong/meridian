@@ -3,8 +3,10 @@ import secrets
 from fastapi import APIRouter, Depends, Header, HTTPException
 
 import config
-from services import rag_service
+from services import ingestion_service, rag_service
+from schemas.rag import PubSubPush
 from src.dependencies import get_db
+from src.utils.pubsub_auth import require_pubsub_identity
 
 rag_worker_router = APIRouter(prefix='/internal/rag')
 
@@ -21,3 +23,15 @@ def process_document(
 ):
     processed = rag_service.process_next_document(conn)
     return {'processed': processed}
+
+@rag_worker_router.post('/pubsub')
+def process_pubsub_document(
+    body: PubSubPush,
+    _: None = Depends(require_pubsub_identity),
+    conn=Depends(get_db),
+):
+    return ingestion_service.process_storage_notification(conn, body.message.attributes)
+
+@rag_worker_router.post('/drain')
+def drain_queue(_: None = Depends(require_pubsub_identity), conn=Depends(get_db)):
+    return {'processed': rag_service.process_next_document(conn)}

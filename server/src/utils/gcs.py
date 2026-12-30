@@ -76,3 +76,10 @@ def delete(document: dict):
         pass
     except STORAGE_ERRORS as error:
         raise unavailable(error) from None
+
+
+def exists(bucket: str, object_key: str, generation: int) -> bool:
+    try:
+        return storage_client().bucket(bucket).blob(object_key, generation=generation).exists(timeout=20)
+    except STORAGE_ERRORS as error:
+        raise unavailable(error) from None
