@@ -34,6 +34,7 @@ const Chat = ({ workspace, documentCount, session }: { workspace: Workspace; doc
     }, []);
 
     const historyContent = <ChatHistory history={history} activeId={conversation?.id} disabled={session.busy || session.loading}
+        onDelete={session.deleteConversation}
         onSelect={id => { void session.selectConversation(id); historyDrawer.current?.close(); }} onNew={startNewChat}
         onClose={() => { setHistoryOpen(false); historyDrawer.current?.close(); }} />;
     const sendMessage = async () => { await session.sendMessage(); input.current?.focus(); };
@@ -74,7 +75,7 @@ const Chat = ({ workspace, documentCount, session }: { workspace: Workspace; doc
                                     </div>}
                                     {messages.map(message => <ChatMessage key={message.id} message={message} onDownload={session.downloadCitation} />)}
                                     {session.pendingQuestion && <ChatMessage message={{ id: 'pending', role: 'user', content: session.pendingQuestion, citations: [] }} onDownload={session.downloadCitation} />}
-                                    {session.busy && <p role="status" className="flex items-center gap-2 pl-1 text-sm text-muted"><Icons.LoaderCircle size={17} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />Searching your sources and preparing an answer…</p>}
+                                    {session.pendingQuestion && <p role="status" className="flex items-center gap-2 pl-1 text-sm text-muted"><Icons.LoaderCircle size={17} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />Searching your sources and preparing an answer…</p>}
                                 </>}
                         </div>
                     </div>

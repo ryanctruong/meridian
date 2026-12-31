@@ -123,6 +123,8 @@ export function useConversations(workspaceId: string) {
   const newIds = useRef<Record<string, string>>({});
   const retryRequests = useRef<Record<string, PendingRequest>>({});
   const sending = useRef(new Set<string>());
+  const deleting = useRef(new Set<string>());
+  const [deletingWorkspaces, setDeletingWorkspaces] = useState<string[]>([]);
   const version = useRef(0);
   const current =
     state.workspaceId === workspaceId ? state : empty(workspaceId);
@@ -142,11 +144,11 @@ export function useConversations(workspaceId: string) {
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        throw new Error(
+        throw Object.assign(new Error(
           typeof body?.detail === "string"
             ? body.detail
             : "The chat request failed. Please try again.",
-        );
+        ), { status: response.status });
       }
       return response;
     },
@@ -262,7 +264,7 @@ export function useConversations(workspaceId: string) {
     setDrafts((drafts) => ({ ...drafts, [workspaceId]: value }));
 
   const selectConversation = async (id: string) => {
-    if (sending.current.has(workspaceId)) return;
+    if (sending.current.has(workspaceId) || deleting.current.has(workspaceId)) return;
     preferences.current[workspaceId] = id;
     const generation = version.current;
     setState((value) => ({
@@ -309,7 +311,7 @@ export function useConversations(workspaceId: string) {
   };
 
   const newConversation = () => {
-    if (sending.current.has(workspaceId)) return;
+    if (sending.current.has(workspaceId) || deleting.current.has(workspaceId)) return;
     preferences.current[workspaceId] = null;
     newIds.current[workspaceId] = crypto.randomUUID();
     delete retryRequests.current[workspaceId];
@@ -329,6 +331,7 @@ export function useConversations(workspaceId: string) {
       !question ||
       current.loading ||
       sending.current.has(workspaceId)
+      || deleting.current.has(workspaceId)
     )
       return;
     const conversationId =
@@ -418,6 +421,36 @@ export function useConversations(workspaceId: string) {
     );
     downloadDocument(await response.blob(), citation.documentName);
   };
+  const deleteConversation = async (id: string) => {
+    if (!workspaceId || current.loading || sending.current.has(workspaceId) || deleting.current.has(workspaceId))
+      throw new Error('Please wait for the current chat operation to finish.');
+    deleting.current.add(workspaceId);
+    setDeletingWorkspaces(value => [...value, workspaceId]);
+    try {
+      try {
+        await request(`/workspaces/${encodeURIComponent(workspaceId)}/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      } catch (cause) {
+        if (!(cause instanceof Error && 'status' in cause && cause.status === 404)) throw cause;
+      }
+      if (preferences.current[workspaceId] === id) {
+        preferences.current[workspaceId] = null;
+        newIds.current[workspaceId] = crypto.randomUUID();
+        delete retryRequests.current[workspaceId];
+        if (mounted.current) setDrafts(value => ({ ...value, [workspaceId]: '' }));
+      }
+      if (mounted.current) {
+        setState(value => value.workspaceId === workspaceId ? {
+          ...value,
+          conversations: value.conversations.filter(chat => chat.id !== id),
+          selectedId: value.selectedId === id ? '' : value.selectedId,
+          error: '',
+        } : value);
+      }
+    } finally {
+      deleting.current.delete(workspaceId);
+      if (mounted.current) setDeletingWorkspaces(value => value.filter(item => item !== workspaceId));
+    }
+  };
   const retry = () => {
     setState((value) => ({ ...value, loading: true, error: "" }));
     setAttempt((value) => value + 1);
@@ -430,7 +463,7 @@ export function useConversations(workspaceId: string) {
     loading: current.loading,
     error: current.error,
     readiness: current.readiness,
-    busy: !!pending[workspaceId],
+    busy: !!pending[workspaceId] || deletingWorkspaces.includes(workspaceId),
     pendingQuestion: pending[workspaceId]?.question,
     sendMessage,
     selectConversation,
@@ -438,6 +471,7 @@ export function useConversations(workspaceId: string) {
     retry,
     downloadCitation,
     refreshReadiness,
+    deleteConversation,
   };
 }
 
