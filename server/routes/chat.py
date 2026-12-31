@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 
 from schemas.chat import ChatQuestion, Conversation, ConversationSummary, WorkspaceReadiness
 from services import chat_service
@@ -25,3 +25,9 @@ def get_conversation(workspace_id: UUID, conversation_id: UUID,
 def ask_question(workspace_id: UUID, body: ChatQuestion,
                  user_id: UUID = Depends(current_user_id), conn=Depends(get_db)):
     return chat_service.answer_question(conn, user_id, workspace_id, body)
+
+@chat_router.delete('/conversations/{conversation_id}', status_code=204)
+def delete_conversation(workspace_id: UUID, conversation_id: UUID,
+                        user_id: UUID = Depends(current_user_id), conn=Depends(get_db)):
+    chat_service.delete_conversation(conn, user_id, workspace_id, conversation_id)
+    return Response(status_code=204)

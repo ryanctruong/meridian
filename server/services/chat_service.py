@@ -24,6 +24,18 @@ def list_conversations(conn, user_id, workspace_id):
     require_workspace(conn, user_id, workspace_id)
     return conn.execute(get_query('chat/list_conversations.sql'), (workspace_id, user_id)).fetchall()
 
+def delete_conversation(conn, user_id, workspace_id, conversation_id):
+    with conn.transaction():
+        require_workspace(conn, user_id, workspace_id)
+        acquired = conn.execute(get_query('chat/lock_conversation.sql'),
+                                (f'meridian:chat:{conversation_id}',)).fetchone()['acquired']
+        if not acquired:
+            raise HTTPException(409, 'This conversation is generating an answer. Please wait and try again.')
+        deleted = conn.execute(get_query('chat/delete_conversation.sql'),
+                               (conversation_id, workspace_id, user_id)).fetchone()
+        if deleted is None:
+            raise HTTPException(404, 'Conversation not found.')
+
 def conversation_payload(conn, user_id, workspace_id, conversation_id):
     conversation = conn.execute(get_query('chat/get_conversation.sql'), (conversation_id, workspace_id, user_id)).fetchone()
     if conversation is None:
