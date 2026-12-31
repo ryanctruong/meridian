@@ -67,16 +67,16 @@ const DocumentLibrary = ({ documents, scope, onBulkAction, onUpload, onShowLibra
                 <button type="button" disabled={actions.busy} onClick={() => setSelectedIds(new Set())} className="ml-auto min-h-11 cursor-pointer text-xs text-muted underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-accent-hover">Clear selection</button>
             </div>}
             <div className={`${documentGridClass} items-center border-b border-border bg-background/60 px-4 py-2 text-xs font-medium text-muted sm:px-5`}>
-                <div className="col-span-2 flex items-center gap-3 xl:col-span-1">
+                <div className="flex items-center gap-3 text-left">
                     <input type="checkbox" aria-label="Select all shown documents" checked={allSelected}
                         ref={input => { if (input) input.indeterminate = selected.length > 0 && !allSelected; }}
                         disabled={actions.busy || !selectable.length}
                         onChange={event => setSelectedIds(new Set(event.target.checked ? selectable.map(document => document.id) : []))} className={checkboxClass} />
-                    <span>Document</span>
+                    <span className="pl-13">Document</span>
                 </div>
                 <span className="hidden xl:block">{actions.workspaceId ? 'This workspace' : 'Location'}</span>
                 <span className="hidden xl:block">Uploaded</span>
-                <span className="hidden text-right xl:block">Actions</span>
+                <span className="ml-auto w-11 text-center">Actions</span>
             </div>
             {filtered.length ? <ul aria-label="Document list" className="divide-y divide-border">
                 {filtered.map(document => <DocumentRow key={document.id} document={document} selected={selectedIds.has(document.id)}
