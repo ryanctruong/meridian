@@ -46,7 +46,7 @@ const App = () => {
                                 documentSession.forgetWorkspace(id);
                             }}
                         />} />
-                        <Route path="/research" element={activeWorkspace ? <Research workspace={activeWorkspace} /> : firstWorkspace} />
+                        <Route path="/research" element={activeWorkspace ? <Research key={activeWorkspace.id} workspace={activeWorkspace} documents={documentSession.documents} documentsLoading={documentSession.loading} /> : firstWorkspace} />
                         <Route path="/chat" element={activeWorkspace ? <Chat key={activeWorkspace.id} session={chatSession} workspace={activeWorkspace} documentCount={attachedDocuments.length} /> : firstWorkspace} />
                     </Routes>
                 )}
