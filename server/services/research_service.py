@@ -7,6 +7,7 @@ import config
 from services.chat_service import require_workspace
 from src.utils import research_model
 from src.utils.db import get_query
+from uuid import UUID
 
 def lock_run(conn, run_id):
     acquired = conn.execute(get_query('chat/lock_conversation.sql'), (f'meridian:research:{run_id}',)).fetchone()['acquired']
@@ -18,6 +19,14 @@ def get_run(conn, user_id, workspace_id, run_id):
     row = conn.execute(get_query('research/get.sql'), (run_id, workspace_id, user_id)).fetchone()
     if row is None:
         raise HTTPException(404, 'Research plan not found.')
+    evidence = row.get('evidence', [])
+    ids = [UUID(source['chunk_id']) for source in evidence if source['kind'] == 'workspace']
+    if ids:
+        live = conn.execute(get_query('chat/citation_sources.sql'), (ids, workspace_id, user_id)).fetchall()
+        content = {str(source['id']): source['content'] for source in live}
+        row['evidence'] = [{**source, 'available': source['chunk_id'] in content,
+                            'excerpt': content.get(source['chunk_id'], '')[:4000]} if source['kind'] == 'workspace'
+                           else source for source in evidence]
     return row
 
 def list_runs(conn, user_id, workspace_id):

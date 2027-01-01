@@ -56,6 +56,44 @@ class ResearchSource(BaseModel):
     name: str
 
 
+class StartResearch(StrictModel):
+    execution_id: UUID
+    revision: int = Field(ge=1)
+    allow_external_search: bool = False
+
+
+class ReportParagraph(StrictModel):
+    text: str = Field(min_length=1, max_length=4000)
+    source_ids: list[int] = Field(min_length=1, max_length=12)
+
+
+class ReportSection(StrictModel):
+    title: str = Field(min_length=1, max_length=160)
+    paragraphs: list[ReportParagraph] = Field(min_length=1, max_length=6)
+
+
+class ResearchReport(StrictModel):
+    title: str = Field(min_length=1, max_length=160)
+    summary: list[ReportParagraph] = Field(min_length=1, max_length=3)
+    sections: list[ReportSection] = Field(min_length=1, max_length=8)
+    limitations: list[str] = Field(min_length=1, max_length=8)
+
+
+class EvidenceSource(BaseModel):
+    source_id: int
+    kind: Literal['external', 'workspace']
+    title: str
+    url: str | None = None
+    excerpt: str = ''
+    evidence_type: Literal['page_text', 'search_excerpt', 'document_chunk']
+    accessed_at: str
+    document_id: UUID | None = None
+    chunk_id: UUID | None = None
+    page_number: int | None = None
+    chunk_index: int | None = None
+    available: bool = True
+
+
 class ResearchRun(BaseModel):
     id: UUID
     workspace_id: UUID
@@ -68,3 +106,13 @@ class ResearchRun(BaseModel):
     created_at: datetime
     updated_at: datetime
     approved_at: datetime | None
+    execution_status: Literal['idle', 'queued', 'running', 'completed', 'failed', 'cancelled'] = 'idle'
+    execution_id: UUID | None = None
+    progress_step: int = 0
+    progress_message: str = ''
+    execution_error: str | None = None
+    attempts: int = 0
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    report: ResearchReport | None = None
+    evidence: list[EvidenceSource] = Field(default_factory=list)
